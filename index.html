@@ -337,7 +337,7 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:16px;width:max-content;max-width:min(92vw,440px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
-.rv-hb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.cpy{font-size:12px;color:var(--muted);text-align:center}.lv .rb-t i .edc,.edc{font-style:normal;font-weight:600;color:var(--accent)}.asEd{border:1px solid var(--accent);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 8%,transparent)}.asEd label{display:flex;gap:8px;align-items:flex-start;font-weight:500}.asEd small{display:block;color:var(--muted);margin-top:4px}.dupb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--card)}.dupb h3{margin:0 0 4px;font:600 15px/1.3 Figtree,sans-serif}.dupb p{margin:0 0 6px;font-size:13.5px;color:var(--muted)}.dupb ul{list-style:none;margin:0;padding:0}.dupb li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}.dupb li span{flex:1 1 220px;font-size:14px}.dupb button{font-size:13px;padding:4px 12px}.rv-i small.rv-ed{color:var(--accent);font-weight:600}.rv-sg{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px}.eds .sg{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--on)}</style>
+.rv-hb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.cpy{font-size:12px;color:var(--muted);text-align:center}.lv .rb-t i .edc,.edc{font-style:normal;font-weight:600;color:var(--accent)}.asEd{border:1px solid var(--accent);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 8%,transparent)}.asEd label{display:flex;gap:8px;align-items:flex-start;font-weight:500}.asEd small{display:block;color:var(--muted);margin-top:4px}.dupb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--card)}.dupb h3{margin:0 0 4px;font:600 15px/1.3 Figtree,sans-serif}.dupb p{margin:0 0 6px;font-size:13.5px;color:var(--muted)}.dupb ul{list-style:none;margin:0;padding:0}.dupb li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}.dupb li span{flex:1 1 220px;font-size:14px}.dupb button{font-size:13px;padding:4px 12px}.rv-i small.rv-ed{color:var(--accent);font-weight:600}.rv-sg{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px}.eds .sg{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--on)}.imp-list{list-style:none;margin:0;padding:0 10px;max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.imp-list li{padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}.imp-list h3{margin:8px 0 2px;font:600 13px/1.2 Figtree,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.fm .imp-list label{display:flex;flex-direction:row;gap:10px;align-items:flex-start;text-align:left;font-weight:400;margin:0}.imp-list input{flex:0 0 auto;width:auto;margin-top:3px}.imp-list label span{flex:1;min-width:0}.imp-list li:first-child{border-top:0}.imp-list small{display:block;color:var(--muted);font-size:12.5px}.rv-i small.rv-nd{color:var(--muted)}</style>
 </head>
 <body>
 <header>
@@ -408,15 +408,16 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 <ul id="ap_list" class="ap-list hide" aria-label="Parts"></ul>
 <div class="row"><button data-act="apdet">Book details</button><button data-act="apstop">Stop</button></div>
 </div></div>
+<dialog id="impd" aria-labelledby="imp_t"><div class="fm"><h2 id="imp_t">Import audiobooks</h2><p class="note" id="imp_note" style="margin:0"></p><ul id="imp_list" class="imp-list"></ul><div class="row"><button id="imp_go" class="pri" data-act="impgo">Import</button><button data-act="close">Cancel</button></div></div></dialog>
 <dialog id="abd" aria-labelledby="ab_t"><div class="fm">
 <h2 id="ab_t">Audio</h2>
 <p class="note" style="margin:0">Pick one audio file, or open the folder that holds the book’s parts and choose Use this folder.</p>
 <p id="ab_path" class="meta" style="margin:0;font-weight:600"></p>
 <ul id="ab_list" class="ap-list ab-list"></ul>
-<div class="row"><button id="ab_use" class="pri hide" data-act="abuse"></button><button id="ab_auto" class="pri hide" data-act="amscan">Match books in this folder</button><button id="ab_rm" class="danger hide" data-act="abrm">Remove link</button><button data-act="close">Cancel</button></div>
+<div class="row"><button id="ab_use" class="pri hide" data-act="abuse"></button><button id="ab_auto" class="pri hide" data-act="amscan">Match books in this folder</button><button id="ab_imp" class="pri hide" data-act="impscan">Import the audiobooks in this folder</button><button id="ab_rm" class="danger hide" data-act="abrm">Remove link</button><button data-act="close">Cancel</button></div>
 </div></dialog>
 <div id="apb" class="hide" role="region" aria-label="Audiobook player"><i id="apb_bar"></i><button id="apb_open" data-act="apopen" aria-label="Open player"><span id="apb_cv" aria-hidden="true"></span><span class="apb-tx"><b id="apb_t"></b><small id="apb_s"></small></span></button><button id="apb_pp" class="pri" data-act="appp" aria-label="Play"></button><button data-act="apstop" aria-label="Stop and close player">✕</button></div>
-<dialog id="addd" aria-labelledby="add_t"><div class="fm"><h2 id="add_t">Add books</h2><div class="sb-o"><button data-act="add"><b>Add one book</b><small>Type it in, or scan its barcode to fill in the details</small></button><button data-act="batch"><b>Scan several</b><small>Scan barcodes one after another into your review pile</small></button><button data-act="blopen"><b>Import a list</b><small>Paste or upload a list of ISBNs</small></button></div><div class="row"><button data-act="close">Close</button></div></div></dialog>
+<dialog id="addd" aria-labelledby="add_t"><div class="fm"><h2 id="add_t">Add books</h2><div class="sb-o"><button data-act="add"><b>Add one book</b><small>Type it in, or scan its barcode to fill in the details</small></button><button data-act="batch"><b>Scan several</b><small>Scan barcodes one after another into your review pile</small></button><button data-act="blopen"><b>Import a list</b><small>Paste or upload a list of ISBNs</small></button><button data-act="impopen"><b>Import audiobook folders</b><small>Add every audiobook in a OneDrive folder, with its audio linked</small></button></div><div class="row"><button data-act="close">Close</button></div></div></dialog>
 <dialog id="sbd" aria-labelledby="sb_t"><div class="fm"><h2 id="sb_t">Sync &amp; backup</h2><div class="sb-o"><button data-act="od"><b>OneDrive sync</b><small>Connect, sync now or sign out</small></button><button data-act="backup"><b>Backup</b><small>Copy your library as text, or restore from a copy</small></button><button data-act="mropen"><b>Neocities page</b><small>Make a read-only bookshelf page you can upload and share</small></button></div><div class="row"><button data-act="close">Close</button></div></div></dialog>
 <dialog id="mrd" aria-labelledby="mr_t"><div class="fm"><h2 id="mr_t">Neocities page</h2><p class="note" style="margin:0">Pick what goes on your public bookshelf: books on the top shelf, audiobooks on the second, graphic novels face out on the bottom. It&rsquo;s a snapshot, so make it again after you add books and upload the new file over the old one. For the Library on your map site, use <b>Save books.js</b> instead.</p><label>Page title<input id="mr_title"></label><div id="mr_list" class="mr-list"></div><div class="row"><button class="pri" id="mr_go" data-act="mrgo">Make the page</button><button id="mr_cp" class="hide" data-act="mrcopy">Copy HTML</button><button id="mr_js" class="pri hide" data-act="mrjs">Save books.js</button><button id="mr_jsc" class="hide" data-act="mrjsc">Copy books.js</button><button data-act="close">Close</button></div></div></dialog>
 <dialog id="amd" aria-labelledby="am_t"><div class="fm"><h2 id="am_t">Matched audiobooks</h2><p id="am_note" class="note" style="margin:0"></p><ul id="am_list" class="ap-list am-list"></ul><div class="row"><button id="am_go" class="pri" data-act="amlink">Link selected</button><button data-act="close">Cancel</button></div></div></dialog>
@@ -999,7 +1000,8 @@ function saveBook(){
  if(o.status==='read'&&!o.fin&&!o.year&&(!prevB||prevB.status!=='read'))o.fin=today();
  if(o.fin)o.year=+o.fin.slice(0,4);
  if(o.status==='read'&&!o.year)o.year=thisY;
- if(asEdOn()&&o.own!=='borrowed'){const t=S.books.find(x=>x.id===asEdId);if(t){addEds(t,o);if(typeof revId!=='undefined'&&revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}save();$('#bd').close();render();toast(`Added as another edition of “${t.title}”.`);return}}
+ const rvA=typeof revId!=='undefined'&&revId&&(S.review.find(r=>r.id===revId)||{}).audio;if(rvA&&!editId){o.audio=rvA;if(!o.formats.includes('audiobook'))o.formats.push('audiobook')}
+ if(asEdOn()&&o.own!=='borrowed'){const t=S.books.find(x=>x.id===asEdId);if(t){addEds(t,o);if(rvA&&!t.audio)t.audio=rvA;if(typeof revId!=='undefined'&&revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}save();$('#bd').close();render();toast(`Added as another edition of “${t.title}”.`);return}}
  if(editId){Object.assign(S.books.find(x=>x.id===editId),o,{sample:false})}else{S.books.push(Object.assign({id:uid()},o));if(revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}}
  save();$('#bd').close();render();toast('Saved.')
 }
@@ -1274,14 +1276,15 @@ async function bsWork(){if(bsBusy)return;bsBusy=true;const tries={};let wait=0;
  try{let d;while(d=nextUp()){
   const id=d.id;tries[id]=(tries[id]||0)+1;
   if(tries[id]>1){wait=Math.min(20000,wait+5000);await nap(wait)}
-  let r=null;try{r=await within(gather(d.isbn,{}),45000)}catch(e){}
+  let r=null;try{r=await within(d.audio?impLook(d):gather(d.isbn,{}),70000)}catch(e){}
   let cur=S.review.find(x=>x.id===id);if(!cur||cur.status!=='looking')continue;
   if(r&&r.found){
    let cover='';for(const u of r.covers){try{const c=await within(coverFrom(u),20000);if(c){cover=c;break}}catch(e){}}
    cur=S.review.find(x=>x.id===id);if(!cur)continue;
-   Object.assign(cur,{title:r.title||'',author:r.author,pages:r.pages,genres:r.genres,summary:r.summary,formats:[r.format||'paperback'],series:r.series?r.series.name:'',sno:r.series?r.series.num:0,cover,status:'ready',why:'',pub:r.pub||'',yr:r.yr||''});
+   Object.assign(cur,{title:r.title||cur.title||'',author:r.author,pages:r.pages,genres:r.genres,summary:r.summary,formats:cur.audio?['audiobook']:[r.format||'paperback'],series:r.series?r.series.name:'',sno:r.series?r.series.num:0,cover,status:'ready',why:'',pub:r.pub||'',yr:r.yr||'',isbn:r.isbn||cur.isbn});
    if(!cur.editionOf&&!cur.sep){const m=findSame(cur.isbn,cur.title,cur.author);if(m){cur.editionOf=m.id;cur.dupOf=m.title}}}
   else if((!r||r.busy||!navigator.onLine)&&tries[id]<3){bsList();continue}
+  else if(cur.audio&&cur.title&&!(r&&r.busy))Object.assign(cur,{status:'ready',why:'nodetails'});
   else Object.assign(cur,{status:'notfound',why:!r||r.busy?'busy':''});
   save();bsList();navSync();if(view==='review'&&!document.querySelector('dialog[open]'))render();await nap(500)}}
  finally{bsBusy=false;navSync();if(view==='review'&&!document.querySelector('dialog[open]'))render()}}
@@ -1310,20 +1313,83 @@ async function bsPhotos(e){const fs=[...e.target.files];e.target.value='';if(!fs
   if(code){n++;bsSeen.delete(String(code).replace(/\D/g,''));bsAddIsbn(code,'photo')}}
  bsMsg(n?`Found ${n} barcode${n>1?'s':''} in ${fs.length} photo${fs.length>1?'s':''}.`:'No barcodes found in those photos. Try closer, with the barcode flat and in focus.')}
 function draftToBook(r){const b={id:uid(),title:r.title||('ISBN '+r.isbn),author:r.author||'',genres:r.genres||[],formats:r.formats&&r.formats.length?r.formats:['paperback'],own:'own',from:'',pages:+r.pages||0,mins:0,status:'backlog',year:'',fin:'',summary:r.summary||'',page:0,min:0,isbn:r.isbn,series:r.series||'',sno:+r.sno||0,sequelOf:'',cover:r.cover||'',spine:'',useSpine:false};
+ if(r.audio){b.audio=r.audio;b.formats=['audiobook'];if(r.mins)b.mins=r.mins}
  if(b.sno>1){const prev=S.books.find(x=>(x.series||'').toLowerCase()===b.series.toLowerCase()&&+x.sno===b.sno-1);if(prev)b.sequelOf=prev.id}return b}
 function revAdd(ids){let n=0,ne=0,last='';ids.forEach(id=>{const r=S.review.find(x=>x.id===id);if(!r||r.status==='looking')return;
   const t=r.editionOf&&!r.sep&&S.books.find(b=>b.id===r.editionOf);
-  if(t){addEds(t,{formats:r.formats,isbn:r.isbn,ed:{pub:r.pub||'',yr:r.yr||'',signed:!!r.signed},cover:r.cover,pages:r.pages,summary:r.summary,genres:r.genres});ne++;last=t.title}else{S.books.push(draftToBook(r));n++}
+  if(t){addEds(t,{formats:r.formats,isbn:r.isbn,ed:{pub:r.pub||'',yr:r.yr||'',signed:!!r.signed},cover:r.cover,pages:r.pages,summary:r.summary,genres:r.genres,mins:r.mins});if(r.audio&&!t.audio){t.audio=r.audio;delete t.apos}ne++;last=t.title}else{S.books.push(draftToBook(r));n++}
   S.review=S.review.filter(x=>x.id!==id)});
  if(n||ne){save();render();toast([n?(n===1?'Added 1 book to your shelves.':`Added ${n} books to your shelves.`):'',ne?(ne===1?`Added as another edition of “${last}”.`:`Added ${ne} new editions to books you already had.`):''].filter(Boolean).join(' '))}}
 function reviewPanel(){if(!S.review||!S.review.length)return '';const ready=S.review.filter(r=>r.status==='ready');
  return `<div class="panel rv"><div class="rv-h"><h2>Review pile <span class="meta">(${S.review.length})</span></h2><span class="rv-hb">${S.review.some(r=>r.status==='notfound'&&r.why==='busy')||(!bsBusy&&S.review.some(r=>r.status==='looking'))?`<button data-act="revretry">Retry lookups</button>`:''}${ready.length?`<button class="pri" data-act="revall">Add all ${ready.length} ready</button>`:''}</span></div>
  <p class="note" style="margin:0 0 10px">Scanned books wait here until you add them to your shelves.</p>
  <div class="rv-grid">${S.review.map(r=>{const cv=RFS(r.cover);return `<div class="rv-c">${cv?`<img src="${esc(cv)}" alt="">`:`<span class="rv-ph" style="background:${r.title?col(r):'#9A7A62'}">${r.status==='looking'?'…':''}</span>`}
- <div class="rv-i"><b>${r.status==='looking'?(bsBusy?'Looking up…':'Waiting to look up'):r.status==='notfound'?(r.why==='busy'?'Lookup didn’t get through':'No match found'):esc(r.title)}</b><small>${r.author?esc(r.author):'ISBN '+esc(r.isbn)}</small>${r.genres&&r.genres.length?`<small>${esc(r.genres.join(', '))}${r.formats&&r.formats[0]?' · '+esc(r.formats[0]):''}</small>`:''}${(()=>{const t=r.editionOf&&!r.sep&&S.books.find(b=>b.id===r.editionOf);return t?`<small class="rv-ed">Goes in as another edition of “${esc(t.title)}”</small><label class="rv-sg"><input type="checkbox" data-rv-sg="${r.id}" ${r.signed?'checked':''}>Signed copy</label>`:r.dupOf&&!r.sep?`<small class="rv-dup">You already have “${esc(r.dupOf)}”</small>`:''})()}
+ <div class="rv-i"><b>${r.status==='looking'?(bsBusy?'Looking up…':'Waiting to look up'):r.status==='notfound'&&!r.title?(r.why==='busy'?'Lookup didn’t get through':'No match found'):esc(r.title)}</b><small>${r.author?esc(r.author):r.isbn?'ISBN '+esc(r.isbn):r.audio?'Audiobook folder: '+esc(r.audio.name):''}</small>${r.why==='nodetails'?'<small class="rv-nd">No details found. Adds with the title only; fill in the rest with Edit first.</small>':''}${r.genres&&r.genres.length?`<small>${esc(r.genres.join(', '))}${r.formats&&r.formats[0]?' · '+esc(r.formats[0]):''}</small>`:''}${(()=>{const t=r.editionOf&&!r.sep&&S.books.find(b=>b.id===r.editionOf);return t?`<small class="rv-ed">Goes in as another edition of “${esc(t.title)}”</small><label class="rv-sg"><input type="checkbox" data-rv-sg="${r.id}" ${r.signed?'checked':''}>Signed copy</label>`:r.dupOf&&!r.sep?`<small class="rv-dup">You already have “${esc(r.dupOf)}”</small>`:''})()}
  <div class="rv-b">${r.status==='ready'?`<button class="pri" data-rv-add="${r.id}">Add</button>`:''}${r.status==='notfound'?`<button class="pri" data-rv-retry="${r.id}">Try again</button>`:''}<button data-rv-edit="${r.id}">${r.status==='ready'?'Edit first':'Fill in'}</button>${r.editionOf&&!r.sep&&S.books.some(b=>b.id===r.editionOf)?`<button data-rv-sep="${r.id}">Separate book</button>`:''}<button data-rv-del="${r.id}">Remove</button></div></div></div>`}).join('')}</div></div>`}
 $('#scd').addEventListener('close',scStop);$('#bsd').addEventListener('close',bsStop);$('#bs_file').onchange=bsPhotos;$('#bl_txt').addEventListener('input',blCount);$('#bl_file').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const t=await fl.text();const tx=$('#bl_txt');tx.value=(tx.value.trim()?tx.value.trim()+'\n':'')+t;blCount()}catch(x){toast('That file could not be read.')}e.target.value=''};$('#bs_isbn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bsSeen.delete(e.target.value.replace(/[^0-9Xx]/g,'').toUpperCase());bsAddIsbn(e.target.value,'typed');e.target.value=''}});if(S.review.some(r=>r.status==='looking'))setTimeout(bsWork,1500);$('#sc_file').onchange=scanPhoto;F('isbn').addEventListener('input',grSync);
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.rvSg;if(!id)return;const r=S.review.find(x=>x.id===id);if(r){r.signed=e.target.checked;save()}});
+
+/* ---------- Import audiobook folders ---------- */
+/* Each subfolder (or loose audio file) of the chosen folder is one audiobook. Folder names like
+   "Title [B0ASIN1234]" or "Title [0593347528]" are read for the title, and a bracketed ISBN-10 is kept. */
+let IMP=[];
+const to13=v=>{const b='978'+v.slice(0,9);let t=0;for(let i=0;i<12;i++)t+=(+b[i])*(i%2?3:1);return b+((10-t%10)%10)};
+function impName(n){const raw=String(n||'').replace(AEXT,''),codes=[...raw.matchAll(/\[([^\]]*)\]/g)].map(m=>m[1]);
+ const title=raw.replace(/\[[^\]]*\]/g,' ').replace(/∕/g,'/').replace(/_+/g,' ').replace(/\s+/g,' ').trim();let isbn='';
+ for(const c of codes){const v=c.replace(/[^0-9Xx]/g,'').toUpperCase();if((v.length===10||v.length===13)&&isbnOK(v)){isbn=v.length===10?to13(v):v;break}}
+ return{title,isbn}}
+function impOpen(){if(!acct)return toast('Connect OneDrive first (Stats, then Sync & backup), then import.');if($('#addd').open)$('#addd').close();
+ AB={id:null,mode:'imp',stack:[],items:[]};try{const s=JSON.parse(localStorage.getItem('bs-afolder')||'[]');if(Array.isArray(s))AB.stack=s}catch(e){}
+ $('#ab_t').textContent='Choose a folder of audiobooks';$('#ab_rm').classList.add('hide');$('#abd').showModal();abLoad()}
+async function impScan(){const cur=AB.stack[AB.stack.length-1];if(!cur)return;const ul=$('#ab_list');$('#ab_imp').classList.add('hide');
+ try{const it=await kids(cur.id);if(!it){ul.innerHTML='<li class="note">Signing in to OneDrive…</li>';return}
+  const ents=[...it.filter(x=>x.folder&&!/^[_.]/.test(x.name)).map(x=>({kind:'folder',x})),...it.filter(isAud).map(x=>({kind:'file',x}))];
+  let n=0;IMP=[];const seen=new Map();
+  for(let i=0;i<ents.length;i+=4){ul.innerHTML=`<li class="note">Reading your audiobooks… ${n} of ${ents.length}</li>`;
+   await Promise.all(ents.slice(i,i+4).map(async e=>{let ms=0,cnt=1;
+    if(e.kind==='folder'){const k=(await kids(e.x.id))||[],au=k.filter(isAud);cnt=au.length;if(au.length&&au.every(a=>a.audio&&a.audio.duration))ms=au.reduce((a,x)=>a+x.audio.duration,0)}
+    else if(e.x.audio&&e.x.audio.duration)ms=e.x.audio.duration;
+    e.ms=ms;e.cnt=cnt;n++}))}
+  ents.sort((a,b)=>natc.compare(a.x.name,b.x.name)).forEach(e=>{const{title,isbn}=impName(e.x.name),audio={kind:e.kind,id:e.x.id,name:e.x.name},p={audio,title,isbn,ms:e.ms,name:e.x.name};
+   const has=S.books.find(b=>b.audio&&b.audio.id===e.x.id);
+   if(e.kind==='folder'&&!e.cnt){IMP.push(Object.assign(p,{act:'skip',why:'No audio files in this folder'}));return}
+   if(has){IMP.push(Object.assign(p,{act:'skip',why:'Already linked to “'+has.title+'”'}));return}
+   if(S.review.some(r=>r.audio&&r.audio.id===e.x.id)){IMP.push(Object.assign(p,{act:'skip',why:'Already in your review pile'}));return}
+   const m=findSame(isbn,title,'');
+   if(m){const k=m.id;if(seen.has(k)){IMP.push(Object.assign(p,{act:'skip',why:'Another folder here already goes to “'+m.title+'”'}));return}seen.set(k,1);
+    if(m.audio){IMP.push(Object.assign(p,{act:'skip',why:'“'+m.title+'” already has audio linked'}));return}
+    IMP.push(Object.assign(p,{act:allFmts(m).includes('audiobook')?'link':'ed',b:m}));return}
+   IMP.push(Object.assign(p,{act:'new'}))});
+  $('#abd').close();impShow(cur.name)
+ }catch(e){ul.innerHTML='<li class="note">Couldn’t read OneDrive. Check your connection and try again.</li>';$('#ab_imp').classList.remove('hide')}}
+function impShow(fold){const grp=[['link','Link the audio to books you have','Already audiobooks in your library, not linked yet'],['ed','Add an audiobook edition to books you have','In your library as print or ebook'],['new','New books for your review pile','Looked up by title, then added from the review pile'],['skip','Skipped','']];
+ const go=IMP.filter(p=>p.act!=='skip').length;
+ $('#imp_note').textContent=`${IMP.length} ${IMP.length===1?'audiobook':'audiobooks'} in ${fold}. Untick any you don’t want.`;
+ $('#imp_list').innerHTML=grp.map(([k,h,sub])=>{const L=IMP.map((p,i)=>[p,i]).filter(([p])=>p.act===k);if(!L.length)return '';
+  return `<li><h3>${h} (${L.length})</h3>${sub?`<small>${sub}</small>`:''}</li>`+L.map(([p,i])=>`<li><label>${k==='skip'?'':`<input type="checkbox" data-imp="${i}" checked>`}<span><b>${esc(p.title)}</b><small>${k==='skip'?esc(p.why):k==='new'?(p.isbn?'ISBN '+esc(p.isbn):(p.audio.kind==='file'?'File: ':'Folder: ')+esc(p.name)):'Matches “'+esc(p.b.title)+'”'+(p.b.author?' by '+esc(p.b.author):'')}</small></span></label></li>`).join('')}).join('');
+ $('#imp_go').classList.toggle('hide',!go);$('#impd').showModal()}
+function impGo(){let L=0,E=0,N=0;const mins=p=>p.ms?Math.round(p.ms/60000):0;
+ document.querySelectorAll('#imp_list input[data-imp]:checked').forEach(i=>{const p=IMP[+i.dataset.imp];if(!p)return;
+  if(p.act==='link'||p.act==='ed'){const b=S.books.find(x=>x.id===p.b.id);if(!b||b.audio)return;
+   if(p.act==='ed'){addEds(b,{formats:['audiobook'],isbn:p.isbn});E++}else L++;
+   b.audio=p.audio;if(!b.mins&&mins(p))b.mins=mins(p);delete b.apos;b.sample=false}
+  else if(p.act==='new'){S.review.push({id:uid(),isbn:p.isbn||'',status:'looking',title:p.title,author:'',genres:[],formats:['audiobook'],pages:0,mins:mins(p),summary:'',series:'',sno:0,cover:'',dupOf:'',audio:p.audio});N++}});
+ $('#impd').close();save();if(N){view='review';bsWork()}render();
+ toast([L?`Linked audio to ${L} ${L===1?'book':'books'}.`:'',E?`Added ${E} audiobook ${E===1?'edition':'editions'}.`:'',N?`${N} new ${N===1?'book is':'books are'} in your review pile, looking up details now.`:''].filter(Boolean).join(' ')||'Nothing was imported.')}
+/* look up an imported audiobook: its ISBN if the folder had one, otherwise its title */
+async function isbnFor(title){const q='intitle:'+encodeURIComponent('"'+normT(title)+'"');
+ const j=await fj('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&q='+q);if(j&&j._err===429)return{busy:true};
+ const vs=((j&&j.items)||[]).map(i=>i.volumeInfo||{}).filter(v=>normT(v.title)===normT(title)&&(v.authors||[]).length);
+ if(!vs.length)return null;const au=lastName(vs[0].authors[0]),same=vs.filter(v=>v.authors.some(a=>lastName(a)===au));
+ if(same.length<Math.ceil(vs.length*.6))return null;
+ for(const v of same){const id=(v.industryIdentifiers||[]).find(x=>x.type==='ISBN_13');if(id)return{isbn:id.identifier,author:v.authors.join(', ')}}return null}
+async function impLook(d){let busy=false;
+ if(d.isbn){const r=await gather(d.isbn,{title:d.title});if(r.found)return Object.assign(r,{isbn:d.isbn});busy=busy||r.busy}
+ const h=await isbnFor(d.title);if(h&&h.busy)busy=true;
+ if(h&&h.isbn){const r=await gather(h.isbn,{title:d.title,author:h.author});if(r.found)return Object.assign(r,{isbn:h.isbn,title:r.title||d.title});busy=busy||r.busy}
+ const ap=await apple('',d.title,'',0);
+ if(ap)return{found:true,title:ap.title||d.title,author:ap.author,pages:0,genres:pickGenres(ap.genres||[],ap.genres||[]),series:null,summary:short(ap.desc||''),format:'audiobook',covers:ap.cover?[ap.cover]:[],isbn:d.isbn||''};
+ return{found:false,busy}}
 /* ---------- Audiobook player (streams from OneDrive) ---------- */
 const AEXT=/\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|mp4)$/i;
 const isAud=it=>!!it.file&&(AEXT.test(it.name)||/^audio\//.test(it.file.mimeType||''));
@@ -1340,13 +1406,13 @@ function abOpen(bookId){if(!acct)return toast('Connect OneDrive first, then link
  AB={id:bookId,mode:'',stack:[],items:[]};try{const s=JSON.parse(localStorage.getItem('bs-afolder')||'[]');if(Array.isArray(s))AB.stack=s}catch(e){}
  const b=S.books.find(x=>x.id===bookId);$('#ab_t').textContent='Audio for '+(b?b.title:'this book');$('#ab_rm').classList.toggle('hide',!(b&&b.audio));$('#abd').showModal();abLoad()}
 async function abLoad(retry){const cur=AB.stack[AB.stack.length-1],ul=$('#ab_list');
- $('#ab_path').textContent=['OneDrive',...AB.stack.map(x=>x.name)].join(' › ');ul.innerHTML='<li class="note">Loading…</li>';$('#ab_use').classList.add('hide');$('#ab_auto').classList.add('hide');
+ $('#ab_path').textContent=['OneDrive',...AB.stack.map(x=>x.name)].join(' › ');ul.innerHTML='<li class="note">Loading…</li>';$('#ab_use').classList.add('hide');$('#ab_auto').classList.add('hide');$('#ab_imp').classList.add('hide');
  try{const it=await kids(cur&&cur.id);if(!it){ul.innerHTML='<li class="note">Signing in to OneDrive…</li>';return}
   AB.items=it;const fo=it.filter(x=>x.folder),au=it.filter(isAud);
   ul.innerHTML=(AB.stack.length?'<li><button data-abup="1">‹ Back</button></li>':'')+fo.map(x=>`<li><button data-abf="${x.id}"><span class="ab-i" aria-hidden="true">▸</span><span>${esc(x.name)}</span><small>${x.folder.childCount||0} items</small></button></li>`).join('')
    +au.map(x=>`<li><button data-abfile="${x.id}"><span class="ab-i" aria-hidden="true">♪</span><span>${esc(x.name)}</span><small>${x.audio&&x.audio.duration?fmT(x.audio.duration/1000):Math.max(1,Math.round((x.size||0)/1048576))+' MB'}</small></button></li>`).join('')
    ||'<li class="note">No folders or audio files here.</li>';
-  if(AB.mode==='auto'){$('#ab_auto').classList.toggle('hide',!cur)}else if(au.length&&cur){const u=$('#ab_use');u.classList.remove('hide');u.textContent=`Use this folder (${au.length} audio ${au.length===1?'file':'files'})`}
+  if(AB.mode==='auto'){$('#ab_auto').classList.toggle('hide',!cur)}else if(AB.mode==='imp'){$('#ab_imp').classList.toggle('hide',!cur)}else if(au.length&&cur){const u=$('#ab_use');u.classList.remove('hide');u.textContent=`Use this folder (${au.length} audio ${au.length===1?'file':'files'})`}
  }catch(e){if(AB.stack.length&&!retry){AB.stack=[];return abLoad(true)}ul.innerHTML='<li class="note">Couldn’t read OneDrive. Check your connection and try again.</li>'}}
 function abKeep(){try{localStorage.setItem('bs-afolder',JSON.stringify(AB.stack))}catch(e){}}
 function abSet(audio){const b=S.books.find(x=>x.id===AB.id);if(!b)return;
@@ -1691,7 +1757,7 @@ document.addEventListener('click',e=>{
  if(x=g('[data-det]')){openDet(x.dataset.det);return}
  if(x=g('[data-abup]')){AB.stack.pop();abKeep();abLoad();return}
  if(x=g('[data-abf]')){const it=AB.items.find(y=>y.id===x.dataset.abf);if(it){AB.stack.push({id:it.id,name:it.name});abKeep();abLoad()}return}
- if(x=g('[data-abfile]')){if(AB.mode==='auto')return;const it=AB.items.find(y=>y.id===x.dataset.abfile);if(it)abSet({kind:'file',id:it.id,name:it.name});return}
+ if(x=g('[data-abfile]')){if(AB.mode==='auto'||AB.mode==='imp')return;const it=AB.items.find(y=>y.id===x.dataset.abfile);if(it)abSet({kind:'file',id:it.id,name:it.name});return}
  if(x=g('[data-apt]')){apJump(+x.dataset.apt);return}
  if(x=g('[data-pl]')){apOpen(x.dataset.pl);return}
  if(x=g('[data-plh]')||g('[data-pls]')){const hb=S.books.find(y=>y.id===(x.dataset.plh||x.dataset.pls));if(hb){if(x.dataset.plh){hb.noAudio=true;if(AP.id===hb.id)apStop(true)}else delete hb.noAudio;save();render();toast(x.dataset.plh?'Hidden from the player. It stays on your shelves.':'Back in the player list.')}return}
@@ -1706,7 +1772,7 @@ document.addEventListener('click',e=>{
   if(a==='aplisten'){$('#dd').close();apOpen(detId)}if(a==='aplink'){$('#dd').close();abOpen(detId)}
   if(a==='appp')apPP();if(a==='apback')apSeek(-30);if(a==='apfwd')apSeek(30);if(a==='apprev')apPrev();if(a==='apnext')apJump(AP.i+1);
   if(a==='apstop')apStop();if(a==='pvhid'){PVH=!PVH;render()}if(a==='gdrop'){let n_=0;S.books.forEach(b=>{if(gOff(b).length){b.genres=b.genres.filter(g=>GALL.includes(g));n_++}});save();render();toast(`Removed unlisted genres from ${n_} ${n_===1?'book':'books'}.`)}if(a==='apopen'){view='player';render();apList()}if(a==='apdet')openDet(AP.id);
-  if(a==='abuse'){const c_=AB.stack[AB.stack.length-1];if(c_)abSet({kind:'folder',id:c_.id,name:c_.name})}if(a==='abrm')abSet(null);if(a==='amopen')amOpen();if(a==='amscan')amScan();if(a==='amlink')amLink();
+  if(a==='abuse'){const c_=AB.stack[AB.stack.length-1];if(c_)abSet({kind:'folder',id:c_.id,name:c_.name})}if(a==='abrm')abSet(null);if(a==='amopen')amOpen();if(a==='impopen')impOpen();if(a==='impscan')impScan();if(a==='impgo')impGo();if(a==='amscan')amScan();if(a==='amlink')amLink();
   if(a==='log')logIt();
   if(a==='del'){if(x.dataset.armed){S.books=S.books.filter(b=>b.id!==editId);S.log=S.log.filter(l=>l.bookId!==editId);save();$('#bd').close();render();toast('Deleted.')}else{x.dataset.armed=1;x.textContent='Tap again to delete'}}
   if(a==='clearsamples'){S.books=S.books.filter(b=>!b.sample);save();render()}
