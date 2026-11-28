@@ -997,9 +997,7 @@ function saveBook(){
  const prevB=editId&&S.books.find(x=>x.id===editId),thisY=new Date().getFullYear();
  o.fin=o.status==='read'?F('fin').value:'';
  if(o.status==='read'&&!o.fin&&F('mon').value){const n=new Date(),mo=F('mon').value;let y=+F('year').value||n.getFullYear();if(!+F('year').value&&+mo>n.getMonth()+1)y--;o.fin=y+'-'+mo}
- if(o.status==='read'&&!o.fin&&!o.year&&(!prevB||prevB.status!=='read'))o.fin=today();
  if(o.fin)o.year=+o.fin.slice(0,4);
- if(o.status==='read'&&!o.year)o.year=thisY;
  const rvA=typeof revId!=='undefined'&&revId&&(S.review.find(r=>r.id===revId)||{}).audio;if(rvA&&!editId){o.audio=rvA;if(!o.formats.includes('audiobook'))o.formats.push('audiobook')}
  if(asEdOn()&&o.own!=='borrowed'){const t=S.books.find(x=>x.id===asEdId);if(t){addEds(t,o);if(rvA&&!t.audio)t.audio=rvA;if(typeof revId!=='undefined'&&revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}save();$('#bd').close();render();toast(`Added as another edition of “${t.title}”.`);return}}
  if(editId){Object.assign(S.books.find(x=>x.id===editId),o,{sample:false})}else{S.books.push(Object.assign({id:uid()},o));if(revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}}
