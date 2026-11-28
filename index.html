@@ -1269,23 +1269,27 @@ function blGo(){const list=isbnsIn($('#bl_txt').value);if(!list.length)return to
   S.review.push({id:uid(),isbn:v,status:'looking',title:'',author:'',genres:[],formats:[],pages:0,summary:'',series:'',sno:0,cover:'',dupOf:o?o.title:'',editionOf:o?o.id:''});add++});
  save();$('#bl_txt').value='';blCount();$('#bld').close();bsList();if($('#bsd').open){bsStop();$('#bsd').close()}view='review';render();bsWork();
  toast(`Added ${add} to your review pile.`+(inPile?` ${inPile} already there.`:'')+(own?` ${own} you already have, marked to go in as new editions.`:'')+(add>25?' Looking them up will take a few minutes.':''))}
-async function bsWork(){if(bsBusy)return;bsBusy=true;const tries={};let wait=0;
- const nextUp=()=>S.review.filter(r=>r.status==='looking').sort((a,b)=>(tries[a.id]||0)-(tries[b.id]||0))[0];
- try{let d;while(d=nextUp()){
+async function bsWork(){if(bsBusy)return;bsBusy=true;const tries={},inFl=new Set();let wait=0,last=0;
+ /* three lookups run at once; a retried book waits a little longer each time */
+ const nextUp=()=>S.review.filter(r=>r.status==='looking'&&!inFl.has(r.id)).sort((a,b)=>(tries[a.id]||0)-(tries[b.id]||0))[0];
+ const draw=force=>{bsList();navSync();const t=Date.now();if(view==='review'&&!document.querySelector('dialog[open]')&&(force||t-last>900)){last=t;render()}};
+ const one=async d=>{
   const id=d.id;tries[id]=(tries[id]||0)+1;
   if(tries[id]>1){wait=Math.min(20000,wait+5000);await nap(wait)}
   let r=null;try{r=await within(d.audio?impLook(d):gather(d.isbn,{}),70000)}catch(e){}
-  let cur=S.review.find(x=>x.id===id);if(!cur||cur.status!=='looking')continue;
+  let cur=S.review.find(x=>x.id===id);if(!cur||cur.status!=='looking')return;
   if(r&&r.found){
    let cover='';for(const u of r.covers){try{const c=await within(coverFrom(u),20000);if(c){cover=c;break}}catch(e){}}
-   cur=S.review.find(x=>x.id===id);if(!cur)continue;
+   cur=S.review.find(x=>x.id===id);if(!cur)return;
    Object.assign(cur,{title:r.title||cur.title||'',author:r.author,pages:r.pages,genres:r.genres,summary:r.summary,formats:cur.audio?['audiobook']:[r.format||'paperback'],series:r.series?r.series.name:'',sno:r.series?r.series.num:0,cover,status:'ready',why:'',pub:r.pub||'',yr:r.yr||'',isbn:r.isbn||cur.isbn});
    if(!cur.editionOf&&!cur.sep){const m=findSame(cur.isbn,cur.title,cur.author);if(m){cur.editionOf=m.id;cur.dupOf=m.title}}}
-  else if((!r||r.busy||!navigator.onLine)&&tries[id]<3){bsList();continue}
+  else if((!r||r.busy||!navigator.onLine)&&tries[id]<3){bsList();return}
   else if(cur.audio&&cur.title&&!(r&&r.busy))Object.assign(cur,{status:'ready',why:'nodetails'});
   else Object.assign(cur,{status:'notfound',why:!r||r.busy?'busy':''});
-  save();bsList();navSync();if(view==='review'&&!document.querySelector('dialog[open]'))render();await nap(500)}}
- finally{bsBusy=false;navSync();if(view==='review'&&!document.querySelector('dialog[open]'))render()}}
+  save();draw()};
+ const worker=async()=>{let d;while(d=nextUp()){inFl.add(d.id);try{await one(d)}catch(e){}finally{inFl.delete(d.id)}await nap(150)}};
+ try{await Promise.all([worker(),worker(),worker()])}
+ finally{bsBusy=false;draw(true)}}
 function bsRetry(ids){const set=ids&&new Set(ids);S.review.forEach(r=>{if(set?set.has(r.id):(r.status==='notfound'&&r.why==='busy'))Object.assign(r,{status:'looking',why:''})});save();render();bsWork()}
 function bsList(){const ul=$('#bs_list');if(!ul)return;const items=S.review.slice().reverse();
  ul.innerHTML=items.length?items.map(r=>`<li><b>${r.status==='looking'?'Looking up…':r.status==='notfound'?'No match found':esc(r.title)}</b><span>${esc(r.isbn)}${r.author?' · '+esc(r.author):''}</span></li>`).join(''):'<li class="note">Nothing scanned yet.</li>';
