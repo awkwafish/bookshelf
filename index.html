@@ -337,7 +337,7 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:16px;width:max-content;max-width:min(92vw,440px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
-.rv-hb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}</style>
+.rv-hb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.cpy{font-size:12px;color:var(--muted);text-align:center}.lv .rb-t i .edc,.edc{font-style:normal;font-weight:600;color:var(--accent)}.asEd{border:1px solid var(--accent);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 8%,transparent)}.asEd label{display:flex;gap:8px;align-items:flex-start;font-weight:500}.asEd small{display:block;color:var(--muted);margin-top:4px}.dupb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--card)}.dupb h3{margin:0 0 4px;font:600 15px/1.3 Figtree,sans-serif}.dupb p{margin:0 0 6px;font-size:13.5px;color:var(--muted)}.dupb ul{list-style:none;margin:0;padding:0}.dupb li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}.dupb li span{flex:1 1 220px;font-size:14px}.dupb button{font-size:13px;padding:4px 12px}.rv-i small.rv-ed{color:var(--accent);font-weight:600}.rv-sg{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px}.eds .sg{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--on)}</style>
 </head>
 <body>
 <header>
@@ -357,6 +357,7 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 <a id="f_gr" class="gr hide" target="_blank" rel="noopener">Open this book on Goodreads</a>
 <label>Title<input id="f_title"></label>
 <label>Author<input id="f_author"></label>
+<div class="asEd hide" id="r_asEd"><label><input type="checkbox" id="f_asEd" checked><span>Add this as another edition of <b id="f_asEdT"></b> instead of a new book</span></label><small>It joins that book’s editions, so it won’t show up as a second entry. Untick to save it as a separate book.</small></div>
 <div class="gp"><div id="f_gp"></div><input id="f_genres" type="hidden"></div>
 <div class="row"><label>Set or series<select id="f_ssel"></select></label><label>Number in the set<input id="f_sno" type="number" min="1"></label></div>
 <label id="r_snew">New series name<input id="f_series" placeholder="Leave blank if not in a series"></label>
@@ -367,7 +368,8 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 <div class="row"><label>Publisher<input id="f_pub"></label><label>Year published<input id="f_pyr" type="number" min="1500" max="2100" inputmode="numeric"></label></div>
 <div class="row"><label>Illustrator<input id="f_ill" list="il"></label><label>Condition<select id="f_cond"><option value="">Not set</option><option>Fine</option><option>Very good</option><option>Good</option><option>Fair</option><option>Worn</option></select></label></div>
 <div class="row"><label>Where acquired<input id="f_src" placeholder="Shop, gift, book sale"></label><label>Date acquired<input id="f_acq" type="date"></label></div>
-<label>Edition notes<textarea id="f_ednote" rows="2" placeholder="First printing, signed, slipcase…"></textarea></label></div></details>
+<div class="chk"><label><input type="checkbox" id="f_signed">Signed copy</label></div>
+<label>Edition notes<textarea id="f_ednote" rows="2" placeholder="First printing, slipcase, inscription…"></textarea></label></div></details>
 <div class="row"><label>Cover photo<input id="f_cov" type="file" accept="image/*"></label><label>Spine photo<input id="f_spn" type="file" accept="image/*"></label></div>
 <div class="chk"><label><input type="checkbox" id="f_usesp">Show the spine photo on the shelf</label><button data-act="rmcov">Remove cover</button><button data-act="rmsp">Remove spine</button></div><span id="f_imgs" class="note" style="margin:0"></span>
 <div><label>Formats</label><div class="chk" id="f_fmts">
@@ -391,8 +393,10 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 <div class="row"><label>Illustrator<input id="e_ill" list="il"></label><label>Condition<select id="e_cond"><option value="">Not set</option><option>Fine</option><option>Very good</option><option>Good</option><option>Fair</option><option>Worn</option></select></label></div>
 <div class="row"><label>Where acquired<input id="e_src" placeholder="Shop, gift, book sale"></label><label>Date acquired<input id="e_acq" type="date"></label></div>
 <label>Cover photo<input id="e_cov" type="file" accept="image/*"></label><span id="e_img" class="note" style="margin:0"></span>
-<label>Notes<textarea id="e_notes" rows="2" placeholder="First printing, signed, slipcase…"></textarea></label>
+<div class="chk"><label><input type="checkbox" id="e_signed">Signed copy</label></div>
+<label>Notes<textarea id="e_notes" rows="2" placeholder="First printing, slipcase, inscription…"></textarea></label>
 <div class="row"><button class="pri" data-act="edsave">Save edition</button><button data-act="close">Cancel</button><span class="sp"></span><button class="danger hide" id="e_del" data-act="eddel">Delete edition</button></div></div></dialog>
+<dialog id="cmbd" aria-labelledby="cmb_t"><div class="fm"><h2 id="cmb_t">Combine with another entry</h2><p class="note" id="cmb_for" style="margin:0"></p><label>Same book as<select id="cmb_sel"></select></label><p class="note" style="margin:0">This entry’s formats and copies become editions of the book you pick. Reading progress, reading log days and linked audio carry over, then this entry is removed.</p><div class="row"><button class="pri" data-act="cmbgo">Combine</button><button data-act="close">Cancel</button></div></div></dialog>
 <dialog id="dd" aria-labelledby="dd_t"><div class="fm"><div id="dd_body"></div><div class="row"><button id="dd_listen" class="pri hide" data-act="aplisten">Listen</button><button class="pri" data-act="ddedit">Edit book</button><button id="dd_alink" class="hide" data-act="aplink">Link audio</button><button data-act="close">Close</button></div></div></dialog>
 <div id="ap_home" hidden><div class="fm ap" id="ap_box">
 <div class="ap-top"><span id="ap_cv" class="ap-cv" aria-hidden="true"></span><div class="ap-tt"><h2 id="ap_t"></h2><div id="ap_tr" class="meta"></div><div id="ap_all" class="meta"></div></div></div>
@@ -469,7 +473,7 @@ const inSet=b=>!!b.series&&S.books.filter(x=>x.series===b.series).length>1;
 const ak=b=>(inSet(b)?b.series:b.title).trim().toLowerCase().replace(/^(the|an|a)\s+/,'')+'|'+String(b.sno||0).padStart(4,'0')+'|'+b.title.toLowerCase();
 const mainG=b=>b.genres[0]||'Unsorted';
 const lent=b=>b.own==='borrowed';
-const phys=b=>b.formats.includes('hardcover')||b.formats.includes('paperback');
+const phys=b=>{const f=allFmts(b);return f.includes('hardcover')||f.includes('paperback')};
 const ST={backlog:'To read',reading:'Reading now',read:'Read'};
 const B=o=>Object.assign({id:uid(),genres:[],formats:['paperback'],own:'own',from:'',pages:0,mins:0,status:'backlog',year:'',summary:'',page:0,min:0,sample:true},o);
 function samples(){return[
@@ -585,7 +589,7 @@ function vCal(){
  <div class="panel"><h2>${esc(fmDay(CALD))}${CALD===t?' · today':''}</h2>${L.length?L.map(l=>{const b=S.books.find(x=>x.id===l.bookId);return `<div class="lg"><span>${b?`<a href="#" data-det="${b.id}" style="color:inherit">${esc(b.title)}</a>`:'Removed book'}</span><span>${[l.pages?l.pages+' pages':'',l.mins?fmM(l.mins):''].filter(Boolean).join(' · ')} <button data-dl="${l.id}" aria-label="Delete entry">×</button></span></div>`}).join(''):'<div class="meta">Nothing logged this day.</div>'}</div>`
 }
 function logSync(){const sel=$('#l_book');if(!sel)return;const b=S.books.find(x=>x.id===sel.value);if(!b)return;
- const canP=phys(b)||b.formats.includes('ebook')||!b.formats.length,canT=b.formats.includes('audiobook');
+ const canP=phys(b)||allFmts(b).includes('ebook')||!b.formats.length,canT=allFmts(b).includes('audiobook');
  $('#l_kind_w').classList.toggle('hide',!(canP&&canT));if(!(canP&&canT))$('#l_kind').value=canT?'time':'page';
  const k=$('#l_kind').value;['l_pg_w'].forEach(i=>$('#'+i).classList.toggle('hide',k!=='page'));['l_h_w','l_m_w'].forEach(i=>$('#'+i).classList.toggle('hide',k!=='time'));
  $('#l_page').value='';$('#l_h').value='';$('#l_m').value='';
@@ -615,7 +619,7 @@ function vLib(){
  $('#q').oninput=e=>{filt.q=e.target.value;list()};$('#fs').onchange=e=>{filt.s=e.target.value;list()};$('#ff').onchange=e=>{filt.f=e.target.value;list()};if($('#fc'))$('#fc').onchange=e=>{filt.c=e.target.value;vLib()};$('#ls').onchange=e=>{LSORT=e.target.value;try{localStorage.setItem('bs-ls',LSORT)}catch(x){}list()};list()
 }
 /* ---------- Bookshelf ---------- */
-function pieces(b){const p=[];if(phys(b))p.push({b,kind:isComic(b)?'comic':'book',hard:b.formats.includes('hardcover')});if(b.formats.includes('audiobook'))p.push({b,kind:'tape'});if(b.formats.includes('ebook'))p.push({b,kind:'phone'});return p}
+function pieces(b){const p=[];if(phys(b))p.push({b,kind:isComic(b)?'comic':'book',hard:allFmts(b).includes('hardcover')});if(allFmts(b).includes('audiobook'))p.push({b,kind:'tape'});if(allFmts(b).includes('ebook'))p.push({b,kind:'phone'});return p}
 /* ---------- Book form ---------- */
 const F=id=>$('#f_'+id);
 function syncForm(){gpRender();
@@ -623,7 +627,7 @@ function syncForm(){gpRender();
  const bor=F('own').value==='borrowed';$('#r_from').classList.toggle('hide',!bor);if(bor)F('status').value='read';F('status').disabled=bor;$('#f_bnote').classList.toggle('hide',!bor);
  $('#r_pages').classList.toggle('hide',!fm.some(x=>x!=='audiobook'));
  $('#r_len').classList.toggle('hide',!fm.includes('audiobook'));$('#r_alink').classList.toggle('hide',!fm.includes('audiobook'));$('#r_elink').classList.toggle('hide',!fm.includes('ebook'));$('#r_len2').classList.toggle('hide',!fm.includes('audiobook'));
- const st=F('status').value;$('#r_year').classList.toggle('hide',st!=='read');$('#r_fin').classList.toggle('hide',st!=='read');$('#r_mon').classList.toggle('hide',st!=='read');$('#r_prog').classList.toggle('hide',st!=='reading')
+ const st=F('status').value;$('#r_year').classList.toggle('hide',st!=='read');$('#r_fin').classList.toggle('hide',st!=='read');$('#r_mon').classList.toggle('hide',st!=='read');$('#r_prog').classList.toggle('hide',st!=='reading');asEdSync()
 }
 /* ---------- OneDrive sync ---------- */
 const sk=b=>(b.series||b.title)+'|'+String(b.sno||0).padStart(4,'0')+'|'+b.title;
@@ -837,7 +841,7 @@ const azCmp=(a,b)=>cmpS(art(a.title),art(b.title))||cmpS(art(a.author),art(b.aut
 const serCmp=(a,b)=>cmpS(art(a.series),art(b.series))||(+a.sno||0)-(+b.sno||0)||azCmp(a,b);try{LV=localStorage.getItem('bs-lv')==='list'?'list':'covers'}catch(e){}
 const FMN={hardcover:'Hardcover',paperback:'Paperback',ebook:'Ebook',audiobook:'Audiobook'};
 function listRow(b){const cv=RFS(b.cover),ser=b.series?esc(b.series)+(b.sno?' #'+esc(String(b.sno)):''):'';
- const sub=[allFmts(b).map(f=>FMN[f]||f).join(', '),b.status==='read'&&b.fin?'Finished '+fmDay(b.fin):'',b.status==='reading'&&prog(b)?String(prog(b)).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim():''].filter(Boolean).join(' · ');
+ const sub=[allFmts(b).map(f=>FMN[f]||f).join(', '),edTag(b),b.status==='read'&&b.fin?'Finished '+fmDay(b.fin):'',b.status==='reading'&&prog(b)?String(prog(b)).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim():''].filter(Boolean).join(' · ');
  return `<li><button class="rb" data-det="${b.id}" aria-label="${esc(b.title)}, ${esc(ST[b.status]||'')}, show details"><span class="rb-c" style="background:${cv?`url('${esc(cv)}') center/cover`:col(b)}"></span><span class="rb-t"><b>${esc(b.title)}</b><span>${esc(b.author||'')}${ser?' · '+ser:''}</span>${sub?`<i>${esc(sub)}</i>`:''}</span><span class="pill ${b.status}">${esc(ST[b.status]||'')}</span></button></li>`}
 function list(){
  const q=filt.q.toLowerCase();
@@ -850,31 +854,78 @@ function list(){
  if(SM==='series'){r.length=0;r.push(...ser,...solo)}else r.sort(azCmp);
  const grpOf=b=>SM!=='series'?'':((b.series||'').trim()||'\u0000solo'),grpName=g=>g==='\u0000solo'?(filt.c?'Related books':'Not in a series'):g;
  const withHeads=(row,head)=>{let last=null,o='';r.forEach(b=>{const g=grpOf(b);if(SM==='series'&&art(g)!==art(last)&&(ser.length||g!=='\u0000solo')){const n=r.filter(x=>art(grpOf(x))===art(g)).length;o+=head(esc(grpName(g))+(g==='\u0000solo'?'':` · ${n} ${n===1?'book':'books'}`));last=g}o+=row(b)});return o};
- const lc=$('#lcount'),ncp=r.reduce((a,b)=>a+copies(b).length,0);if(lc)lc.textContent=r.length+(r.length===1?' book':' books')+(bw.length?` · ${bw.length} borrowed`:'')+(filt.c?` · ${ncp} ${ncp===1?'copy':'copies'}`:'');
+ const lc=$('#lcount'),ncp=r.reduce((a,b)=>a+edN(b),0);if(lc)lc.textContent=r.length+(r.length===1?' book':' books')+(ncp>r.length?` · ${ncp} editions`:'')+(bw.length?` · ${bw.length} borrowed`:'');
  const bwH=bw.length?`<section class="bw" aria-label="Borrowed books"><h2 class="coll-h">Borrowed books</h2><p class="note coll-n">${bw.length} ${bw.length===1?'book':'books'} you’ve read but don’t own. ${bw.length===1?'It isn’t':'They aren’t'} on your shelves, only in your reading stats.</p><ul class="lv">${bw.map(listRow).join('')}</ul></section>`:'';
  const none=bw.length?'':'<div class="empty">No books match. Use “Add book” to start your list.</div>';
- if(LV==='list'){$('#list').innerHTML=(r.length?`<ul class="lv">${withHeads(b=>listRow(b)+(filt.c?copies(b).map(c=>`<li class="lv-e">${esc(cpLine(c))}</li>`).join(''):''),h=>`<li class="lv-g" role="presentation">${h}</li>`)}</ul>`:none)+bwH;return}
- $('#list').innerHTML=r.length?withHeads(b=>{const cv=RFS(b.cover);return `<div class="bt"><button class="bt-c" data-det="${b.id}" aria-label="${esc(b.title)}, show details">${cv?`<img src="${esc(cv)}" alt="" loading="lazy">`:`<span class="bt-f" style="background:${col(b)}"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></span>`}</button>${filt.c&&copies(b).length>1?`<span class="cpy">${copies(b).length} copies</span>`:''}</div>`},h=>`<div class="lv-g">${h}</div>`)+(bw.length?`<div class="bw-g">${bwH}</div>`:''):(none+bwH)
+ const dupH=filt.q||filt.c?'':dupBanner();
+ if(LV==='list'){$('#list').innerHTML=dupH+(r.length?`<ul class="lv">${withHeads(b=>listRow(b)+(filt.c?edRows(b).map(c=>`<li class="lv-e">${esc(cpLine(c))}</li>`).join(''):''),h=>`<li class="lv-g" role="presentation">${h}</li>`)}</ul>`:none)+bwH;return}
+ $('#list').innerHTML=dupH+(r.length?withHeads(b=>{const cv=RFS(b.cover);return `<div class="bt"><button class="bt-c" data-det="${b.id}" aria-label="${esc(b.title)}, show details">${cv?`<img src="${esc(cv)}" alt="" loading="lazy">`:`<span class="bt-f" style="background:${col(b)}"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></span>`}</button>${edN(b)>1?`<span class="cpy">${esc(edTag(b))}</span>`:''}</div>`},h=>`<div class="lv-g">${h}</div>`)+(bw.length?`<div class="bw-g">${bwH}</div>`:''):(none+bwH))
 }
 function cleanUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}}
 function linkName(url,kind){let h='';try{h=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
  if(/(^|\.)bookshop\.org$/.test(h))return 'Open in Bookshop.org';if(/(^|\.)libro\.fm$/.test(h))return 'Open on Libro.fm';return 'Open '+kind+(h?' on '+h:'')}
 const linkBtn=(url,kind,cls)=>`<a class="abtn ${cls||''}" href="${esc(url)}" target="_blank" rel="noopener">${esc(linkName(url,kind))}</a>`;
-function openLinks(b){const a=[];if(b.elink&&b.formats.includes('ebook'))a.push(linkBtn(b.elink,'ebook','pri'));if(b.alink&&b.formats.includes('audiobook'))a.push(linkBtn(b.alink,'audiobook','pri'));return a.length?`<div class="ol">${a.join('')}</div>`:''}
+function openLinks(b){const a=[];if(b.elink&&allFmts(b).includes('ebook'))a.push(linkBtn(b.elink,'ebook','pri'));if(b.alink&&allFmts(b).includes('audiobook'))a.push(linkBtn(b.alink,'audiobook','pri'));return a.length?`<div class="ol">${a.join('')}</div>`:''}
 /* ---------- Collections and editions ---------- */
 const collOf=b=>String(b.coll||'').trim();
 const colls=()=>[...new Set(S.books.filter(b=>!lent(b)).map(collOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
-const allFmts=b=>[...new Set([...(b.formats||[]),...(b.eds||[]).map(e=>e.fmt)])];
+function allFmts(b){return[...new Set([...(b.formats||[]),...(b.eds||[]).map(e=>e.fmt)])]}
 const FMN2={hardcover:'Hardcover',paperback:'Paperback',ebook:'Ebook',audiobook:'Audiobook'};
 function copies(b){const m=Object.assign({},b.ed||{},{main:true,fmts:b.formats||[],cover:b.cover,isbn:b.isbn});return[m,...(b.eds||[]).map(e=>Object.assign({},e,{fmts:[e.fmt]}))]}
-const cpLine=c=>[c.fmts.map(f=>FMN2[f]||f).join(' + ')||'Format not set',c.pub,c.yr,c.ill?'illus. '+c.ill:'',c.cond].filter(Boolean).join(' · ');
+const cpLine=c=>[(c.fmts.map(f=>FMN2[f]||f).join(' + ')||'Format not set')+(c.signed?' (signed)':''),c.pub,c.yr,c.ill?'illus. '+c.ill:'',c.cond].filter(Boolean).join(' · ');
 const cpMore=c=>[c.src?'From '+c.src:'',c.acq?'acquired '+fmDay(c.acq):'',c.isbn?'ISBN '+c.isbn:'',c.notes||''].filter(Boolean).join(' · ');
-const hasEd=b=>!!collOf(b)||(b.eds||[]).length>0||Object.values(b.ed||{}).some(Boolean);
-function edBlock(b){
- if(!hasEd(b))return `<div class="eds" style="border:0;padding-top:0"><button class="eb" data-act="edadd">Add another edition</button></div>`;
- const cs=copies(b);
- return `<div class="eds"><h3>${cs.length} ${cs.length===1?'copy':'copies'}${collOf(b)?' · '+esc(collOf(b))+' collection':''}</h3><ul>${cs.map(c=>{const cv=c.cover?RFS(c.cover):'',more=cpMore(c);
-  return `<li><span class="ec" style="${cv?`background-image:url('${esc(cv)}')`:`background:${col(b)}`}"></span><span class="et"><b>${esc(cpLine(c))}</b>${c.main?'<small>Main copy · edit with Edit book</small>':''}${more?`<small>${esc(more)}</small>`:''}</span>${c.main?'':`<button class="eb" data-ede="${c.id}">Edit</button>`}</li>`}).join('')}</ul><button class="eb" data-act="edadd">Add an edition</button></div>`}
+const hasEd=b=>!!collOf(b)||(b.eds||[]).length>0||(b.formats||[]).length>1||Object.values(b.ed||{}).some(Boolean);
+/* one row per edition: a main entry with several formats counts each format as its own edition */
+function edRows(b){const out=[];copies(b).forEach(c=>{if(c.main&&c.fmts.length>1)c.fmts.forEach((f,i)=>out.push(i?{main:true,fmts:[f],cover:c.cover}:Object.assign({},c,{fmts:[f]})));else out.push(c)});return out}
+const edN=b=>edRows(b).length,sgN=b=>edRows(b).filter(c=>c.signed).length;
+const edTag=b=>{const n=edN(b),g=sgN(b);return n>1?n+' editions'+(g?' · '+g+' signed':''):''};
+function edBlock(b){const cmb=lent(b)?'':`<button class="eb" data-act="cmbopen">Combine with another entry</button>`;
+ if(!hasEd(b))return `<div class="eds" style="border:0;padding-top:0"><button class="eb" data-act="edadd">Add another edition</button> ${cmb}</div>`;
+ const cs=edRows(b);
+ return `<div class="eds"><h3>${cs.length} ${cs.length===1?'edition':'editions'}${collOf(b)?' · '+esc(collOf(b))+' collection':''}</h3><ul>${cs.map(c=>{const cv=c.cover?RFS(c.cover):'',more=cpMore(c),ln=[c.fmts.map(f=>FMN2[f]||f).join(' + ')||'Format not set',c.pub,c.yr,c.ill?'illus. '+c.ill:'',c.cond].filter(Boolean).join(' · ');
+  return `<li><span class="ec" style="${cv?`background-image:url('${esc(cv)}')`:`background:${col(b)}`}"></span><span class="et"><b>${esc(ln)}</b>${c.signed?'<span class="sg">Signed</span>':''}${c.main?'<small>Main entry · edit with Edit book</small>':''}${more?`<small>${esc(more)}</small>`:''}</span>${c.main?'':`<button class="eb" data-ede="${c.id}">Edit</button>`}</li>`}).join('')}</ul><button class="eb" data-act="edadd">Add an edition</button> ${cmb}</div>`}
+
+/* ---------- Same book, another edition ---------- */
+const tnorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\(\[][^\)\]]*[\)\]]/g,' ').split(/:|;| - | — | – /)[0].replace(/&/g,' and ').replace(/[’'`]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|an|a) /,'');
+const anorm=a=>String(a||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]+/g,' ').split(/\s+/).filter(w=>w.length>2);
+const sameAu=(a,b)=>{const x=anorm(a),y=anorm(b);return !x.length||!y.length||x.some(w=>y.includes(w))};
+function findSame(isbn,title,author,skip){isbn=String(isbn||'').replace(/[^0-9Xx]/g,'').toUpperCase();const own=S.books.filter(b=>!lent(b)&&b.id!==skip);
+ if(isbn){const h=own.find(b=>b.isbn===isbn||(b.eds||[]).some(e=>e.isbn===isbn));if(h)return h}
+ const t=tnorm(title);if(!t)return null;return own.find(b=>tnorm(b.title)===t&&sameAu(author,b.author))||null}
+function addEds(t,s){t.eds=t.eds||[];const fm=s.formats&&s.formats.length?s.formats:['paperback'],e=s.ed||{};
+ fm.forEach((f,i)=>t.eds.push(Object.assign({id:uid(),fmt:f,isbn:'',pub:'',yr:'',ill:'',cond:'',src:'',acq:'',notes:'',signed:false,cover:''},i?{}:{isbn:s.isbn||'',pub:e.pub||'',yr:e.yr||'',ill:e.ill||'',cond:e.cond||'',src:e.src||'',acq:e.acq||'',notes:e.notes||'',signed:!!e.signed,cover:s.cover||''})));
+ (s.eds||[]).forEach(x=>t.eds.push(Object.assign({},x,{id:uid()})));
+ if(!t.pages&&s.pages)t.pages=s.pages;if(!t.mins&&s.mins)t.mins=s.mins;if(!t.cover&&s.cover)t.cover=s.cover;if(!t.summary&&s.summary)t.summary=s.summary;
+ if(!(t.genres||[]).length&&(s.genres||[]).length)t.genres=s.genres;if(!t.elink&&s.elink)t.elink=s.elink;if(!t.alink&&s.alink)t.alink=s.alink;t.sample=false}
+const RK={backlog:0,reading:1,read:2};
+function combine(t,s){if(!t||!s||t===s)return;try{if(AP&&AP.id===s.id)apStop()}catch(e){}
+ addEds(t,s);
+ if((RK[s.status]||0)>(RK[t.status]||0))['status','year','fin','page','min'].forEach(k=>t[k]=s[k]);
+ if(!t.audio&&s.audio){t.audio=s.audio;if(s.apos)t.apos=s.apos}
+ if(!t.series&&s.series){t.series=s.series;t.sno=s.sno}if(!t.sequelOf&&s.sequelOf&&s.sequelOf!==t.id)t.sequelOf=s.sequelOf;
+ if(!t.spine&&s.spine){t.spine=s.spine;t.useSpine=s.useSpine}if(!t.coll&&s.coll)t.coll=s.coll;
+ S.log.forEach(l=>{if(l.bookId===s.id)l.bookId=t.id});S.books.forEach(b=>{if(b.sequelOf===s.id)b.sequelOf=b.id===t.id?'':t.id});
+ S.books=S.books.filter(b=>b.id!==s.id);save()}
+let dupOk=new Set();try{dupOk=new Set(JSON.parse(localStorage.getItem('bs-dupok')||'[]'))}catch(e){}
+function dupGroups(){const m=new Map();S.books.filter(b=>!lent(b)).forEach(b=>{const k=tnorm(b.title);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(b)}});
+ const out=[];m.forEach(g=>{const h=g.filter(b=>sameAu(b.author,g[0].author));const key=h.map(b=>b.id).join(',');if(h.length>1&&!dupOk.has(key))out.push(h)});return out}
+function dupBanner(){const gs=dupGroups();if(!gs.length)return '';const fl=b=>(allFmts(b).map(f=>FMN2[f]||f).join(' + ')||'no format')+(sgN(b)?', signed':'');
+ return `<div class="dupb" role="region" aria-label="Books entered more than once"><h3>${gs.length===1?'One book is':gs.length+' books are'} in your library more than once</h3><p>Combine them to keep one entry that lists each edition.</p><ul>${gs.map(g=>{const k=g.map(b=>b.id).join(',');return `<li><span><b>${esc(g[0].title)}</b> · ${g.length} entries (${esc(g.map(fl).join('; '))})</span><button class="pri" data-dupc="${k}">Combine</button><button data-dupk="${k}">Keep separate</button></li>`}).join('')}</ul></div>`}
+function cmbOpen(){const b=S.books.find(x=>x.id===detId);if(!b)return;const t=tnorm(b.title),o=S.books.filter(x=>x.id!==b.id&&!lent(x)).sort(azCmp),sm=o.filter(x=>tnorm(x.title)===t),rest=o.filter(x=>tnorm(x.title)!==t);
+ const op=x=>`<option value="${x.id}">${esc(x.title)}${x.author?' · '+esc(x.author):''} (${esc(allFmts(x).map(f=>FMN2[f]||f).join(' + ')||'no format')})</option>`;
+ if(!o.length)return toast('There’s no other book to combine with.');
+ $('#cmb_for').textContent='Moving “'+b.title+'” into another entry as an edition.';$('#cmb_sel').innerHTML=(sm.length?`<optgroup label="Same title">${sm.map(op).join('')}</optgroup>`:'')+`<optgroup label="${sm.length?'Other books':'All books'}">${rest.map(op).join('')}</optgroup>`;
+ $('#dd').close();$('#cmbd').showModal()}
+function cmbGo(){const s=S.books.find(x=>x.id===detId),t=S.books.find(x=>x.id===$('#cmb_sel').value);if(!s||!t)return;combine(t,s);$('#cmbd').close();render();openDet(t.id);toast(`Combined. “${t.title}” now has ${edN(t)} editions.`)}
+/* Add book form: offer to add a matching book as another edition */
+let asEdId='',asEdForce=null;
+function asEdSync(){const box=$('#r_asEd');if(!box)return;
+ if(editId||F('own').value==='borrowed'){box.classList.add('hide');asEdId='';return}
+ const m=asEdForce!==null?(asEdForce?S.books.find(b=>b.id===asEdForce):null):findSame(F('isbn')?F('isbn').value:'',F('title').value,F('author').value);
+ const id=m?m.id:'';if(id!==asEdId){asEdId=id;$('#f_asEd').checked=true}
+ box.classList.toggle('hide',!m);if(m&&$('#f_edx'))$('#f_edx').open=true;if(m)$('#f_asEdT').textContent='“'+m.title+'”'+(m.author?' by '+m.author:'')+' ('+(allFmts(m).map(f=>FMN2[f]||f).join(' + ')||'no format')+')'}
+document.addEventListener('input',e=>{if(['f_title','f_author','f_isbn'].includes(e.target.id)){if(e.target.id!=='f_isbn')asEdForce=null;asEdSync()}});
+const asEdOn=()=>!!(asEdId&&!editId&&$('#f_asEd').checked&&!$('#r_asEd').classList.contains('hide'));
 function cSel(v){const cs=colls();if(v&&!cs.includes(v))cs.push(v);
  $('#f_csel').innerHTML='<option value="">None</option>'+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="\u0001new">New collection…</option>';
  $('#f_csel').value=v;F('coll').value='';$('#r_cnew').classList.add('hide')}
@@ -885,10 +936,10 @@ let edId=null,edPend='';
 function edImg(){const c=edPend?RFS(edPend):'';$('#e_img').innerHTML=c?`<img src="${esc(c)}" alt="Edition cover" style="height:60px;border-radius:3px;vertical-align:middle;margin-right:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)">Cover added. <button data-act="edrmcov">Remove</button>`:'No cover photo.'}
 function openEd(eid){const b=S.books.find(x=>x.id===detId);if(!b)return;const e=(b.eds||[]).find(x=>x.id===eid)||{fmt:(b.formats||[]).find(f=>f==='hardcover'||f==='paperback')||'hardcover'};
  edId=eid||null;edPend=e.cover||'';$('#ed_t').textContent=eid?'Edit edition':'Add an edition';$('#ed_for').textContent=b.title+(b.author?' by '+b.author:'');
- $('#e_fmt').value=e.fmt||'hardcover';['isbn','pub','yr','ill','cond','src','acq','notes'].forEach(k=>$('#e_'+k).value=e[k]||'');$('#e_cov').value='';edImg();
+ $('#e_fmt').value=e.fmt||'hardcover';['isbn','pub','yr','ill','cond','src','acq','notes'].forEach(k=>$('#e_'+k).value=e[k]||'');$('#e_signed').checked=!!e.signed;$('#e_cov').value='';edImg();
  const d=$('#e_del');d.classList.toggle('hide',!eid);delete d.dataset.armed;d.textContent='Delete edition';collLists();$('#edd').showModal()}
 function edSave(){const b=S.books.find(x=>x.id===detId);if(!b)return;b.eds=b.eds||[];
- const o={fmt:$('#e_fmt').value,isbn:$('#e_isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase(),pub:$('#e_pub').value.trim(),yr:+$('#e_yr').value||'',ill:$('#e_ill').value.trim(),cond:$('#e_cond').value,src:$('#e_src').value.trim(),acq:$('#e_acq').value,notes:$('#e_notes').value.trim(),cover:edPend};
+ const o={fmt:$('#e_fmt').value,isbn:$('#e_isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase(),pub:$('#e_pub').value.trim(),yr:+$('#e_yr').value||'',ill:$('#e_ill').value.trim(),cond:$('#e_cond').value,src:$('#e_src').value.trim(),acq:$('#e_acq').value,notes:$('#e_notes').value.trim(),signed:$('#e_signed').checked,cover:edPend};
  const ex=edId&&b.eds.find(x=>x.id===edId);if(ex)Object.assign(ex,o);else b.eds.push(Object.assign({id:uid()},o));
  b.sample=false;save();$('#edd').close();render();openDet(b.id);toast('Edition saved.')}
 function edDel(x){if(!x.dataset.armed){x.dataset.armed=1;x.textContent='Tap again to delete';return}
@@ -898,10 +949,10 @@ function openDet(id){
  const b=S.books.find(x=>x.id===id);if(!b)return;detId=id;const sq=S.books.find(x=>x.id===b.sequelOf),cv=RFS(b.cover);
  $('#dd_body').innerHTML=`${cv?`<img class="dd-cv" src="${esc(cv)}" alt="Cover of ${esc(b.title)}">`:''}<h2>${esc(b.title)}</h2><div class="au">${esc(b.author)}</div>
  <div class="tags">${b.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<span class="tag st">${ST[b.status]}${b.status==='read'&&b.year?' '+b.year:''}</span></div>
- <div class="meta">${b.formats.join(', ')||'No format'} · ${b.own==='own'?'Owned':'Borrowed'+(b.from?' from '+esc(b.from):'')}${lenTxt(b)?'<br>'+lenTxt(b):''}${b.fin?'<br>Finished '+esc(b.fin):''}</div>
+ <div class="meta">${allFmts(b).map(f=>FMN2[f]||f).join(', ')||'No format'} · ${b.own==='own'?'Owned':'Borrowed'+(b.from?' from '+esc(b.from):'')}${lenTxt(b)?'<br>'+lenTxt(b):''}${b.fin?'<br>Finished '+esc(b.fin):''}</div>
  ${b.series||sq?`<div class="meta">${b.series?'Set: '+esc(b.series)+(b.sno?', book '+b.sno:''):''}${b.series&&sq?' · ':''}${sq?'Sequel to '+esc(sq.title):''}</div>`:''}
  ${edBlock(b)}${b.audio?`<div class="meta">Audio on OneDrive: ${esc(b.audio.name)}${b.audio.kind==='folder'?' (folder)':''}</div>`:''}${b.status==='reading'?prog(b):''}${b.summary?`<p class="sum" style="clear:both">${esc(b.summary)}</p>`:''}${openLinks(b)}${grLink(b)}`;
- const au_=b.formats.includes('audiobook');$('#dd_listen').classList.toggle('hide',!(au_&&b.audio));$('#dd_alink').classList.toggle('hide',!au_);$('#dd_alink').textContent=b.audio?'Change audio':'Link audio';
+ const au_=allFmts(b).includes('audiobook');$('#dd_listen').classList.toggle('hide',!(au_&&b.audio));$('#dd_alink').classList.toggle('hide',!au_);$('#dd_alink').textContent=b.audio?'Change audio':'Link audio';
  if(!$('#dd').open)$('#dd').showModal()
 }
 let pend={cov:'',sp:''};
@@ -924,12 +975,12 @@ document.addEventListener('change',e=>{if(e.target.id!=='f_ssel')return;const nw
  F('series').value=nw?'':e.target.value;seqOpts(F('seqof').value);if(nw)F('series').focus()});
 document.addEventListener('input',e=>{if(e.target.id==='f_series')seqOpts(F('seqof').value)});
 function openBook(id,draft){
- revId=draft?draft.id:null;editId=draft?null:(id||null);const b=(draft&&Object.assign({title:'',author:'',genres:[],formats:[],own:'own',from:'',pages:'',mins:0,status:'backlog',year:'',summary:'',page:'',min:''},draft))||S.books.find(x=>x.id===id)||{title:'',author:'',genres:[],formats:[],own:'own',from:'',pages:'',mins:0,status:'backlog',year:'',summary:'',page:'',min:''};
+ revId=draft?draft.id:null;editId=draft?null:(id||null);asEdId='';asEdForce=draft?(draft.sep?'':(draft.editionOf||null)):null;const b=(draft&&Object.assign({title:'',author:'',genres:[],formats:[],own:'own',from:'',pages:'',mins:0,status:'backlog',year:'',summary:'',page:'',min:''},draft))||S.books.find(x=>x.id===id)||{title:'',author:'',genres:[],formats:[],own:'own',from:'',pages:'',mins:0,status:'backlog',year:'',summary:'',page:'',min:''};
  $('#bt').textContent=id?'Edit book':'Add a book';
  F('title').value=b.title;$('#f_lmsg').textContent='';F('elink').value=b.elink||'';F('alink').value=b.alink||'';F('author').value=b.author;F('genres').value=b.genres.join(', ');F('own').value=b.own;F('from').value=b.from;F('pages').value=b.pages||'';
  F('h').value=b.mins?Math.floor(b.mins/60):'';F('m').value=b.mins?b.mins%60:'';F('status').value=b.status;F('year').value=b.year||'';F('fin').value=b.fin&&b.fin.length===10?b.fin:'';F('mon').value=b.fin?b.fin.slice(5,7):'';F('page').value=b.page||'';F('min').value=b.min||'';F('sum').value=b.summary;
  F('series').value=b.series||'';F('isbn').value=b.isbn||'';grSync();F('sno').value=b.sno||'';F('cov').value='';F('spn').value='';F('usesp').checked=!!b.useSpine;pend={cov:b.cover||'',sp:b.spine||''};imgNote();
- {const e=b.ed||{};cSel(b.coll||'');F('pub').value=e.pub||'';F('pyr').value=e.yr||'';F('ill').value=e.ill||'';F('cond').value=e.cond||'';F('src').value=e.src||'';F('acq').value=e.acq||'';F('ednote').value=e.notes||'';$('#f_edx').open=Object.values(e).some(Boolean)||!!b.coll;collLists()}
+ {const e=b.ed||{};cSel(b.coll||'');F('pub').value=e.pub||'';F('pyr').value=e.yr||'';F('ill').value=e.ill||'';F('cond').value=e.cond||'';F('src').value=e.src||'';F('acq').value=e.acq||'';F('ednote').value=e.notes||'';F('signed').checked=!!(e.signed||(draft&&draft.signed));if(draft&&draft.editionOf){F('pub').value=draft.pub||'';F('pyr').value=draft.yr||''}$('#f_edx').open=Object.values(e).some(Boolean)||!!b.coll;collLists()}
  serPick(b.series||'');seqOpts(b.sequelOf||'',true);
  document.querySelectorAll('#f_fmts input').forEach(i=>i.checked=b.formats.includes(i.value));
  $('#f_del').classList.toggle('hide',!id);$('#f_del').textContent='Delete';syncForm();$('#bd').showModal()
@@ -939,7 +990,7 @@ function saveBook(){
  const fm=[...document.querySelectorAll('#f_fmts input:checked')].map(i=>i.value);
  const o={title,author:F('author').value.trim(),genres:F('genres').value.split(',').map(x=>x.trim()).filter(Boolean),formats:fm,own:F('own').value,from:F('own').value==='borrowed'?F('from').value.trim():'',
  pages:fm.some(x=>x!=='audiobook')?+F('pages').value||0:0,mins:fm.includes('audiobook')?(+F('h').value||0)*60+(+F('m').value||0):0,status:F('status').value,year:F('status').value==='read'?(+F('year').value||''):'',
- page:+F('page').value||0,min:+F('min').value||0,summary:F('sum').value.trim(),isbn:F('isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase(),series:F('series').value.trim(),sno:+F('sno').value||0,sequelOf:F('seqof').value,coll:($('#f_csel').value==='\u0001new'?F('coll').value:$('#f_csel').value).trim(),ed:{pub:F('pub').value.trim(),yr:+F('pyr').value||'',ill:F('ill').value.trim(),cond:F('cond').value,src:F('src').value.trim(),acq:F('acq').value,notes:F('ednote').value.trim()},cover:pend.cov,spine:pend.sp,useSpine:F('usesp').checked&&!!pend.sp};
+ page:+F('page').value||0,min:+F('min').value||0,summary:F('sum').value.trim(),isbn:F('isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase(),series:F('series').value.trim(),sno:+F('sno').value||0,sequelOf:F('seqof').value,coll:($('#f_csel').value==='\u0001new'?F('coll').value:$('#f_csel').value).trim(),ed:{pub:F('pub').value.trim(),yr:+F('pyr').value||'',ill:F('ill').value.trim(),cond:F('cond').value,src:F('src').value.trim(),acq:F('acq').value,notes:F('ednote').value.trim(),signed:F('signed').checked},cover:pend.cov,spine:pend.sp,useSpine:F('usesp').checked&&!!pend.sp};
  if(o.own==='borrowed'){o.status='read';o.year=+F('year').value||'';o.page=0;o.min=0}
  o.elink=fm.includes('ebook')?cleanUrl(F('elink').value):'';o.alink=fm.includes('audiobook')?cleanUrl(F('alink').value):'';
  const prevB=editId&&S.books.find(x=>x.id===editId),thisY=new Date().getFullYear();
@@ -948,6 +999,7 @@ function saveBook(){
  if(o.status==='read'&&!o.fin&&!o.year&&(!prevB||prevB.status!=='read'))o.fin=today();
  if(o.fin)o.year=+o.fin.slice(0,4);
  if(o.status==='read'&&!o.year)o.year=thisY;
+ if(asEdOn()&&o.own!=='borrowed'){const t=S.books.find(x=>x.id===asEdId);if(t){addEds(t,o);if(typeof revId!=='undefined'&&revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}save();$('#bd').close();render();toast(`Added as another edition of “${t.title}”.`);return}}
  if(editId){Object.assign(S.books.find(x=>x.id===editId),o,{sample:false})}else{S.books.push(Object.assign({id:uid()},o));if(revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}}
  save();$('#bd').close();render();toast('Saved.')
 }
@@ -1147,7 +1199,7 @@ async function gather(isbn,hint){hint=hint||{};
  const raw=[...(g.cats||[]).flatMap(c=>c.split('/')),...((ap&&ap.genres)||[]),...((gm&&gm.cats)||[]).flatMap(c=>c.split('/')),...olRaw].map(x=>String(x).trim()).filter(Boolean);
  const il=(d&&d.imageLinks)||{},gi=il.large||il.medium||il.thumbnail||il.smallThumbnail,ol=o&&o.cover&&(o.cover.large||o.cover.medium);
  const covers=[...new Set([ol,'https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false',gi&&gi.replace(/&edge=curl/,''),ap&&ap.cover].filter(Boolean).map(u=>u.replace(/^http:/,'https:')))];
- return{found:true,busy:g.err===429,title,author:au||'',pages:pages||0,genres:pickGenres(raw,gcats.length?gcats:(ap&&ap.genres)),series:ser&&ser.name?{name:tidySeries(ser.name),num:ser.num||0}:null,summary:short(sum),format:pickFormat(d,e),covers}}
+ return{found:true,busy:g.err===429,title,author:au||'',pages:pages||0,genres:pickGenres(raw,gcats.length?gcats:(ap&&ap.genres)),series:ser&&ser.name?{name:tidySeries(ser.name),num:ser.num||0}:null,summary:short(sum),format:pickFormat(d,e),covers,pub:String((d&&d.publisher)||(e&&e.publishers&&e.publishers[0])||(o&&o.publishers&&o.publishers[0]&&o.publishers[0].name)||''),yr:pubY||''}}
 async function audible(title,author){if(!String(title||'').trim())return null;
  const j=await fj('https://api.audible.com/1.0/catalog/products?num_results=10&products_sort_by=Relevance&keywords='+encodeURIComponent((normT(title)+' '+(author?lastName(author):'')).trim())+'&response_groups=product_attrs,contributors,media');
  const hit=((j&&j.products)||[]).find(p=>p.runtime_length_min>0&&sameBook(p.title,title)&&(!author||(p.authors||[]).some(a=>String(a.name||'').toLowerCase().includes(lastName(author)))));
@@ -1191,7 +1243,8 @@ async function lookup(){
  syncForm();
  if(!pend.cov){for(const u of r.covers){const c=await coverFrom(u);if(c){pend.cov=c;imgNote();filled.push('cover');break}}}
  const miss=['author','genre','page count','summary','series','cover'].filter(x=>!filled.includes(x)&&!(x==='genre'&&F('genres').value)&&!(x==='series'&&F('series').value)&&!(x==='author'&&F('author').value));
- lsay((dup?'You already have “'+dup.title+'”. ':'')+(filled.length?'Filled in '+filled.join(', ')+'.':'Nothing new to fill in.')+(miss.length?' Not found: '+miss.join(', ')+'.':'')+(r.busy?' Google Books was busy, so Look up again in a minute may find more.':''))
+ if(asEdOn()){if(r.pub&&!F('pub').value)F('pub').value=r.pub;if(r.yr&&!F('pyr').value)F('pyr').value=r.yr}
+ lsay((asEdOn()?'You already have “'+S.books.find(b=>b.id===asEdId).title+'”, so saving adds this as another edition. ':dup?'You already have “'+dup.title+'”. ':'')+(filled.length?'Filled in '+filled.join(', ')+'.':'Nothing new to fill in.')+(miss.length?' Not found: '+miss.join(', ')+'.':'')+(r.busy?' Google Books was busy, so Look up again in a minute may find more.':''))
 }
 /* ---------- Batch scan and review pile ---------- */
 let revId=null,bsOn=false,bsStream=null,bsTimer=null,bsSeen=new Map(),bsBusy=false;
@@ -1201,10 +1254,10 @@ function bsAddIsbn(raw,src){
  if(!/^97[89]\d{10}$/.test(v)&&!/^\d{9}[\dX]$/.test(v)){src==='cam'?bsMsg('That barcode isn’t an ISBN. Look for the one starting with 978 or 979.'):toast('That isn’t a 10 or 13 digit ISBN.');return}
  const t=Date.now();if(bsSeen.has(v)&&t-bsSeen.get(v)<5000)return;bsSeen.set(v,t);
  if(S.review.some(r=>r.isbn===v)){bsMsg('Already in your review pile: '+v+'.');return}
- const own=S.books.find(b=>b.isbn===v);
- S.review.push({id:uid(),isbn:v,status:'looking',title:'',author:'',genres:[],formats:[],pages:0,summary:'',series:'',sno:0,cover:'',dupOf:own?own.title:''});
+ const own=findSame(v);
+ S.review.push({id:uid(),isbn:v,status:'looking',title:'',author:'',genres:[],formats:[],pages:0,summary:'',series:'',sno:0,cover:'',dupOf:own?own.title:'',editionOf:own?own.id:''});
  save();bsList();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
- bsMsg('Added '+v+(own?'. You already have “'+own.title+'”':'')+'. Scan the next one.');bsWork()}
+ bsMsg('Added '+v+(own?'. You already have “'+own.title+'”, so it will go in as another edition':'')+'. Scan the next one.');bsWork()}
 function isbnOK(v){if(v.length===13){if(!/^97[89]\d{10}$/.test(v))return false;let t=0;for(let i=0;i<13;i++)t+=(+v[i])*(i%2?3:1);return t%10===0}
  if(!/^\d{9}[\dX]$/.test(v))return false;let t=0;for(let i=0;i<10;i++)t+=(v[i]==='X'?10:+v[i])*(10-i);return t%11===0}
 function isbnsIn(text){const out=[],seen=new Set(),t=String(text||'').replace(/(\d)[-‐–  ](?=[\dXx])/g,'$1');
@@ -1212,10 +1265,10 @@ function isbnsIn(text){const out=[],seen=new Set(),t=String(text||'').replace(/(
  found.forEach(m=>{const v=m.toUpperCase();if(isbnOK(v)&&!seen.has(v)){seen.add(v);out.push(v)}});return out}
 function blCount(){const n=isbnsIn($('#bl_txt').value).length;$('#bl_n').textContent=$('#bl_txt').value.trim()?(n?`${n} ${n===1?'ISBN':'ISBNs'} found.`:'No ISBNs found in that text yet.'):''}
 function blGo(){const list=isbnsIn($('#bl_txt').value);if(!list.length)return toast('No ISBNs found. Check the list and try again.');let add=0,inPile=0,own=0;
- list.forEach(v=>{if(S.review.some(r=>r.isbn===v)){inPile++;return}const o=S.books.find(b=>b.isbn===v);if(o)own++;
-  S.review.push({id:uid(),isbn:v,status:'looking',title:'',author:'',genres:[],formats:[],pages:0,summary:'',series:'',sno:0,cover:'',dupOf:o?o.title:''});add++});
+ list.forEach(v=>{if(S.review.some(r=>r.isbn===v)){inPile++;return}const o=findSame(v);if(o)own++;
+  S.review.push({id:uid(),isbn:v,status:'looking',title:'',author:'',genres:[],formats:[],pages:0,summary:'',series:'',sno:0,cover:'',dupOf:o?o.title:'',editionOf:o?o.id:''});add++});
  save();$('#bl_txt').value='';blCount();$('#bld').close();bsList();if($('#bsd').open){bsStop();$('#bsd').close()}view='review';render();bsWork();
- toast(`Added ${add} to your review pile.`+(inPile?` ${inPile} already there.`:'')+(own?` ${own} you already have (marked).`:'')+(add>25?' Looking them up will take a few minutes.':''))}
+ toast(`Added ${add} to your review pile.`+(inPile?` ${inPile} already there.`:'')+(own?` ${own} you already have, marked to go in as new editions.`:'')+(add>25?' Looking them up will take a few minutes.':''))}
 async function bsWork(){if(bsBusy)return;bsBusy=true;const tries={};let wait=0;
  const nextUp=()=>S.review.filter(r=>r.status==='looking').sort((a,b)=>(tries[a.id]||0)-(tries[b.id]||0))[0];
  try{let d;while(d=nextUp()){
@@ -1226,7 +1279,8 @@ async function bsWork(){if(bsBusy)return;bsBusy=true;const tries={};let wait=0;
   if(r&&r.found){
    let cover='';for(const u of r.covers){try{const c=await within(coverFrom(u),20000);if(c){cover=c;break}}catch(e){}}
    cur=S.review.find(x=>x.id===id);if(!cur)continue;
-   Object.assign(cur,{title:r.title||'',author:r.author,pages:r.pages,genres:r.genres,summary:r.summary,formats:[r.format||'paperback'],series:r.series?r.series.name:'',sno:r.series?r.series.num:0,cover,status:'ready',why:''})}
+   Object.assign(cur,{title:r.title||'',author:r.author,pages:r.pages,genres:r.genres,summary:r.summary,formats:[r.format||'paperback'],series:r.series?r.series.name:'',sno:r.series?r.series.num:0,cover,status:'ready',why:'',pub:r.pub||'',yr:r.yr||''});
+   if(!cur.editionOf&&!cur.sep){const m=findSame(cur.isbn,cur.title,cur.author);if(m){cur.editionOf=m.id;cur.dupOf=m.title}}}
   else if((!r||r.busy||!navigator.onLine)&&tries[id]<3){bsList();continue}
   else Object.assign(cur,{status:'notfound',why:!r||r.busy?'busy':''});
   save();bsList();navSync();if(view==='review'&&!document.querySelector('dialog[open]'))render();await nap(500)}}
@@ -1257,15 +1311,19 @@ async function bsPhotos(e){const fs=[...e.target.files];e.target.value='';if(!fs
  bsMsg(n?`Found ${n} barcode${n>1?'s':''} in ${fs.length} photo${fs.length>1?'s':''}.`:'No barcodes found in those photos. Try closer, with the barcode flat and in focus.')}
 function draftToBook(r){const b={id:uid(),title:r.title||('ISBN '+r.isbn),author:r.author||'',genres:r.genres||[],formats:r.formats&&r.formats.length?r.formats:['paperback'],own:'own',from:'',pages:+r.pages||0,mins:0,status:'backlog',year:'',fin:'',summary:r.summary||'',page:0,min:0,isbn:r.isbn,series:r.series||'',sno:+r.sno||0,sequelOf:'',cover:r.cover||'',spine:'',useSpine:false};
  if(b.sno>1){const prev=S.books.find(x=>(x.series||'').toLowerCase()===b.series.toLowerCase()&&+x.sno===b.sno-1);if(prev)b.sequelOf=prev.id}return b}
-function revAdd(ids){let n=0;ids.forEach(id=>{const r=S.review.find(x=>x.id===id);if(!r||r.status==='looking')return;S.books.push(draftToBook(r));S.review=S.review.filter(x=>x.id!==id);n++});
- if(n){save();render();toast(n===1?'Added to your shelves.':`Added ${n} books to your shelves.`)}}
+function revAdd(ids){let n=0,ne=0,last='';ids.forEach(id=>{const r=S.review.find(x=>x.id===id);if(!r||r.status==='looking')return;
+  const t=r.editionOf&&!r.sep&&S.books.find(b=>b.id===r.editionOf);
+  if(t){addEds(t,{formats:r.formats,isbn:r.isbn,ed:{pub:r.pub||'',yr:r.yr||'',signed:!!r.signed},cover:r.cover,pages:r.pages,summary:r.summary,genres:r.genres});ne++;last=t.title}else{S.books.push(draftToBook(r));n++}
+  S.review=S.review.filter(x=>x.id!==id)});
+ if(n||ne){save();render();toast([n?(n===1?'Added 1 book to your shelves.':`Added ${n} books to your shelves.`):'',ne?(ne===1?`Added as another edition of “${last}”.`:`Added ${ne} new editions to books you already had.`):''].filter(Boolean).join(' '))}}
 function reviewPanel(){if(!S.review||!S.review.length)return '';const ready=S.review.filter(r=>r.status==='ready');
  return `<div class="panel rv"><div class="rv-h"><h2>Review pile <span class="meta">(${S.review.length})</span></h2><span class="rv-hb">${S.review.some(r=>r.status==='notfound'&&r.why==='busy')||(!bsBusy&&S.review.some(r=>r.status==='looking'))?`<button data-act="revretry">Retry lookups</button>`:''}${ready.length?`<button class="pri" data-act="revall">Add all ${ready.length} ready</button>`:''}</span></div>
  <p class="note" style="margin:0 0 10px">Scanned books wait here until you add them to your shelves.</p>
  <div class="rv-grid">${S.review.map(r=>{const cv=RFS(r.cover);return `<div class="rv-c">${cv?`<img src="${esc(cv)}" alt="">`:`<span class="rv-ph" style="background:${r.title?col(r):'#9A7A62'}">${r.status==='looking'?'…':''}</span>`}
- <div class="rv-i"><b>${r.status==='looking'?(bsBusy?'Looking up…':'Waiting to look up'):r.status==='notfound'?(r.why==='busy'?'Lookup didn’t get through':'No match found'):esc(r.title)}</b><small>${r.author?esc(r.author):'ISBN '+esc(r.isbn)}</small>${r.genres&&r.genres.length?`<small>${esc(r.genres.join(', '))}${r.formats&&r.formats[0]?' · '+esc(r.formats[0]):''}</small>`:''}${r.dupOf?`<small class="rv-dup">You already have “${esc(r.dupOf)}”</small>`:''}
- <div class="rv-b">${r.status==='ready'?`<button class="pri" data-rv-add="${r.id}">Add</button>`:''}${r.status==='notfound'?`<button class="pri" data-rv-retry="${r.id}">Try again</button>`:''}<button data-rv-edit="${r.id}">${r.status==='ready'?'Edit first':'Fill in'}</button><button data-rv-del="${r.id}">Remove</button></div></div></div>`}).join('')}</div></div>`}
+ <div class="rv-i"><b>${r.status==='looking'?(bsBusy?'Looking up…':'Waiting to look up'):r.status==='notfound'?(r.why==='busy'?'Lookup didn’t get through':'No match found'):esc(r.title)}</b><small>${r.author?esc(r.author):'ISBN '+esc(r.isbn)}</small>${r.genres&&r.genres.length?`<small>${esc(r.genres.join(', '))}${r.formats&&r.formats[0]?' · '+esc(r.formats[0]):''}</small>`:''}${(()=>{const t=r.editionOf&&!r.sep&&S.books.find(b=>b.id===r.editionOf);return t?`<small class="rv-ed">Goes in as another edition of “${esc(t.title)}”</small><label class="rv-sg"><input type="checkbox" data-rv-sg="${r.id}" ${r.signed?'checked':''}>Signed copy</label>`:r.dupOf&&!r.sep?`<small class="rv-dup">You already have “${esc(r.dupOf)}”</small>`:''})()}
+ <div class="rv-b">${r.status==='ready'?`<button class="pri" data-rv-add="${r.id}">Add</button>`:''}${r.status==='notfound'?`<button class="pri" data-rv-retry="${r.id}">Try again</button>`:''}<button data-rv-edit="${r.id}">${r.status==='ready'?'Edit first':'Fill in'}</button>${r.editionOf&&!r.sep&&S.books.some(b=>b.id===r.editionOf)?`<button data-rv-sep="${r.id}">Separate book</button>`:''}<button data-rv-del="${r.id}">Remove</button></div></div></div>`}).join('')}</div></div>`}
 $('#scd').addEventListener('close',scStop);$('#bsd').addEventListener('close',bsStop);$('#bs_file').onchange=bsPhotos;$('#bl_txt').addEventListener('input',blCount);$('#bl_file').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const t=await fl.text();const tx=$('#bl_txt');tx.value=(tx.value.trim()?tx.value.trim()+'\n':'')+t;blCount()}catch(x){toast('That file could not be read.')}e.target.value=''};$('#bs_isbn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bsSeen.delete(e.target.value.replace(/[^0-9Xx]/g,'').toUpperCase());bsAddIsbn(e.target.value,'typed');e.target.value=''}});if(S.review.some(r=>r.status==='looking'))setTimeout(bsWork,1500);$('#sc_file').onchange=scanPhoto;F('isbn').addEventListener('input',grSync);
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.rvSg;if(!id)return;const r=S.review.find(x=>x.id===id);if(r){r.signed=e.target.checked;save()}});
 /* ---------- Audiobook player (streams from OneDrive) ---------- */
 const AEXT=/\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|mp4)$/i;
 const isAud=it=>!!it.file&&(AEXT.test(it.name)||/^audio\//.test(it.file.mimeType||''));
@@ -1293,7 +1351,7 @@ async function abLoad(retry){const cur=AB.stack[AB.stack.length-1],ul=$('#ab_lis
 function abKeep(){try{localStorage.setItem('bs-afolder',JSON.stringify(AB.stack))}catch(e){}}
 function abSet(audio){const b=S.books.find(x=>x.id===AB.id);if(!b)return;
  if(AP.id===b.id)apStop();
- if(audio){b.audio=audio;if(!b.formats.includes('audiobook'))b.formats.push('audiobook');if(!b.mins){const fs_=audio.kind==='file'?AB.items.filter(x=>x.id===audio.id):AB.items.filter(isAud);if(fs_.length&&fs_.every(x=>x.audio&&x.audio.duration))b.mins=Math.round(fs_.reduce((a,x)=>a+x.audio.duration,0)/60000)}}else delete b.audio;
+ if(audio){b.audio=audio;if(!allFmts(b).includes('audiobook'))b.formats.push('audiobook');if(!b.mins){const fs_=audio.kind==='file'?AB.items.filter(x=>x.id===audio.id):AB.items.filter(isAud);if(fs_.length&&fs_.every(x=>x.audio&&x.audio.duration))b.mins=Math.round(fs_.reduce((a,x)=>a+x.audio.duration,0)/60000)}}else delete b.audio;
  delete b.apos;save();$('#abd').close();render();toast(audio?'Audio linked. Tap Listen to play.':'Audio link removed.');if(view!=='player')openDet(b.id)}
 /* auto-link: match unlinked audiobooks to folders and files by name */
 let AM=[];
@@ -1305,7 +1363,7 @@ function amScore(b,c){const bt=normT(b.title),cn=c.key;if(!bt||!cn)return 0;let 
  else{const tw=bt.split(' ').filter(w=>w.length>1),cw=new Set(cn.split(' '));if(tw.length>=2){const o=tw.filter(w=>cw.has(w)).length/tw.length;if(o>=.75)s=.6*o}}
  if(s&&b.author&&(' '+cn+' ').includes(' '+lastName(b.author)+' '))s+=.05;if(s&&c.kind==='folder')s+=.01;return s}
 async function amScan(){const cur=AB.stack[AB.stack.length-1];if(!cur)return;const ul=$('#ab_list');$('#ab_auto').classList.add('hide');
- const todo=S.books.filter(b=>b.formats.includes('audiobook')&&!b.audio&&!b.noAudio);if(!todo.length){toast('Every audiobook is already linked.');return}
+ const todo=S.books.filter(b=>allFmts(b).includes('audiobook')&&!b.audio&&!b.noAudio);if(!todo.length){toast('Every audiobook is already linked.');return}
  try{const cands=[];let n=0,queue=[{id:cur.id,d:0}];
   const add=(kind,x,count,ms)=>cands.push({kind,id:x.id,name:x.name,key:amKey(x.name),count,ms:ms||0});
   while(queue.length&&n<250){const batch=queue.splice(0,4);ul.innerHTML=`<li class="note">Looking through your folders… ${n} checked</li>`;
@@ -1417,7 +1475,7 @@ function apInit(){const sk=$('#ap_seek');
  $('#ap_sleep').addEventListener('change',e=>apSleep(e.target.value));
  addEventListener('pagehide',()=>{if(AP.id)apKeep(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&AP.id)apKeep(true)})}
 let PVH=false;
-function vPlayer(){const box_=$('#ap_box'),home_=$('#ap_home');if(box_&&box_.parentNode!==home_)home_.appendChild(box_);const all=S.books.filter(b=>b.formats.includes('audiobook')).sort((a,b)=>ak(a).localeCompare(ak(b))),bs=all.filter(b=>!b.noAudio),hid=all.filter(b=>b.noAudio);
+function vPlayer(){const box_=$('#ap_box'),home_=$('#ap_home');if(box_&&box_.parentNode!==home_)home_.appendChild(box_);const all=S.books.filter(b=>allFmts(b).includes('audiobook')).sort((a,b)=>ak(a).localeCompare(ak(b))),bs=all.filter(b=>!b.noAudio),hid=all.filter(b=>b.noAudio);
  const row=b=>{const cv=RFS(b.cover);return `<div class="pv-r${b.id===AP.id?' on':''}"><button class="pv-c" data-det="${b.id}" aria-label="Details for ${esc(b.title)}" style="${cv?`background:#2a2430 url('${cv}') center/cover`:`background:${col(b)}`}"></button><div class="pv-i"><b>${esc(b.title)}</b><small>${esc(b.author||'')}</small><small>${b.mins?fmM(b.min||0)+' of '+fmM(b.mins):b.min?fmM(b.min)+' listened':''}</small></div>${b.audio?`<button class="pri" data-pl="${b.id}">${b.id===AP.id?'Now playing':b.apos?'Continue':'Listen'}</button>`:`<span class="pv-b">${b.alink?linkBtn(b.alink,'audiobook','pri'):''}<button data-pll="${b.id}">Link audio</button>${b.alink?'':`<button data-plh="${b.id}" title="Hide from the player">No audio</button>`}</span>`}</div>`};
  $('#app').innerHTML=`<div class="panel pv-now" id="pv_now"><p id="pv_empty" class="note" style="margin:0">Nothing is playing. Pick an audiobook below.</p></div>${acct?'':'<p class="note">Connect OneDrive to listen: go to Stats, tap Sync &amp; backup, then OneDrive sync.</p>'}
  <div class="pv-top"><h2>Your audiobooks</h2>${acct&&bs.some(b=>!b.audio)?'<button data-act="amopen">Auto-link from a folder</button>':''}</div>${bs.length?`<div class="pv-list">${bs.map(row).join('')}</div>`:`<div class="empty">${hid.length?'Every audiobook is hidden from the player.':'Books with the audiobook format show up here.'}</div>`}
@@ -1496,7 +1554,7 @@ let MR={off:[],title:'My Bookshelf'},MR_FILE=null;try{Object.assign(MR,JSON.pars
 function mrKeep(){try{localStorage.setItem('bs-mirror',JSON.stringify(MR))}catch(e){}}
 function mrOn(k,b){return lent(b)?(MR.on||[]).includes(k):!(MR.off||[]).includes(k)}
 function mrSets(){const own=S.books,by=(a,b)=>ak(a).localeCompare(ak(b));
- return[{k:'p',name:'Books',list:own.filter(b=>phys(b)&&!isComic(b)).sort(by)},{k:'a',name:'Audiobooks',list:own.filter(b=>b.formats.includes('audiobook')).sort(by)},{k:'c',name:'Graphic novels',list:own.filter(b=>phys(b)&&isComic(b)).sort(by)}]}
+ return[{k:'p',name:'Books',list:own.filter(b=>phys(b)&&!isComic(b)).sort(by)},{k:'a',name:'Audiobooks',list:own.filter(b=>allFmts(b).includes('audiobook')).sort(by)},{k:'c',name:'Graphic novels',list:own.filter(b=>phys(b)&&isComic(b)).sort(by)}]}
 function mrOpen(){MR_FILE=null;MR_JS='';mrHideOut();$('#mr_title').value=MR.title||'My Bookshelf';const off=new Set(MR.off||[]);
  $('#mr_list').innerHTML=mrSets().map(s=>`<details class="mr-sec"><summary><b>${s.name}</b> <span class="meta" data-mrc="${s.k}"></span></summary><div class="mr-all"><button type="button" data-mrall="${s.k}">Select all</button><button type="button" data-mrnone="${s.k}">Select none</button></div>${s.list.map(b=>`<label class="mr-i"><input type="checkbox" data-mr="${s.k}:${b.id}"${lent(b)?' data-lent="1"':''} ${mrOn(s.k+':'+b.id,b)?'checked':''}><span>${esc(b.title)}${lent(b)?' <small class="meta">· borrowed</small>':''}</span></label>`).join('')||'<p class="note">None yet.</p>'}</details>`).join('');
  const go=$('#mr_go');go.dataset.act='mrgo';go.textContent='Make the page';go.disabled=false;mrCount();$('#mrd').showModal()}
@@ -1513,7 +1571,7 @@ async function mrGo(){const ins=[...document.querySelectorAll('[data-mr]')];MR.o
  const q=s=>esc(String(s||'')),tt=b=>q(b.title)+(b.author?' by '+q(b.author):''),rib=b=>b.status==='reading'?'<i class="rib"></i>':'';
  const pH=[],aH=[],cH=[];
  for(const b of P){const im=b.useSpine&&b.spine?await mrImg(b.spine,360):null,pg=Math.min(+b.pages||300,900),h=Math.round(112+pg/900*38),w=Math.round(16+pg/900*20);
-  pH.push(`<div class="it"><div class="bk${b.formats.includes('hardcover')?' hd':''}" title="${tt(b)}" style="height:${h}px;width:${w}px;${im?`background:#2a2430 url('${im.u}') center/100% 100%`:`background-color:${col(b)}`}">${im?'':`<span>${q(b.title)}</span>`}${rib(b)}</div></div>`)}
+  pH.push(`<div class="it"><div class="bk${allFmts(b).includes('hardcover')?' hd':''}" title="${tt(b)}" style="height:${h}px;width:${w}px;${im?`background:#2a2430 url('${im.u}') center/100% 100%`:`background-color:${col(b)}`}">${im?'':`<span>${q(b.title)}</span>`}${rib(b)}</div></div>`)}
  for(const b of A){const im=b.useSpine&&b.spine?await mrImg(b.spine,360):null;
   aH.push(`<div class="it"><div class="tp" title="${tt(b)} (audiobook)" style="background-color:${col(b)}">${im?`<i class="sp${im.w>im.h?' r':''}" style="background-image:url('${im.u}')"></i>`:`<i class="lb"></i><span>${q(b.title)}</span>`}${rib(b)}</div></div>`)}
  for(const b of C){const im=b.cover?await mrImg(b.cover,440):null;
@@ -1579,7 +1637,7 @@ function vShelf(){
    cbs+=`<div class="cb" style="left:${c[0]}%;width:${c[1]}%;top:${c[2]}%;height:${c[3]}%">${[...L,...hh.slice(0,sp),...M,...hh.slice(sp),...R].join('')}</div>`});
   cases+=`<div class="bc" style="--u:${px}px;width:${W}px;height:${H}px">${cbs}</div>`}
  const APW=Math.max(260,Math.min(aw-4,1140)),nRk=Math.ceil(cm.length/MG_N),RW=nRk>1?Math.floor((APW-12)/2):Math.round(Math.min(560,APW)),rkHtml=Array.from({length:nRk},(_,k)=>rackHtml(cm.slice(k*MG_N,(k+1)*MG_N),RW,k)).join('');
- const byG=(a,b)=>ak(a).localeCompare(ak(b)),auds=S.books.filter(b=>!collOf(b)&&!lent(b)&&b.formats.includes('audiobook')).sort(byG),ebs=S.books.filter(b=>!collOf(b)&&!lent(b)&&b.formats.includes('ebook'));
+ const byG=(a,b)=>ak(a).localeCompare(ak(b)),auds=S.books.filter(b=>!collOf(b)&&!lent(b)&&allFmts(b).includes('audiobook')).sort(byG),ebs=S.books.filter(b=>!collOf(b)&&!lent(b)&&allFmts(b).includes('ebook'));
  const stHtml=stands.map(st=>`<div class="vs" role="group" aria-label="Audiobooks and ebooks" style="--u:${su}px;width:${SW}px;height:${SH}px">${st.map((items,ri)=>{const r=rows[ri];if(r.stack)return stackHtml(items,ri);return items.length?`<div class="vr" style="left:${r.x}%;top:${r.y}%;width:calc(var(--u)*${r.len.toFixed(2)});transform:rotate(${r.ang.toFixed(1)}deg)"><div class="vi" style="${r.end?`right:calc(var(--u)*${r.e});flex-direction:row-reverse`:`left:calc(var(--u)*${r.o})`}${r.flat&&!r.stack?';transform:translateY(50%)':''}">${r.stack?`<div class="sk" style="margin-left:calc(var(--u)*${((r.len-4.8)/2).toFixed(2)})">${items.slice(0,4).map(i=>i.html(11,true)).join('')}${items.length>4?`<div class="sk2">${items.slice(4).map(i=>i.html(11,true)).join('')}</div>`:''}</div>`:items.map(i=>i.html(11,r.flat)).join('')}</div></div>`:''}).join('')}<div class="vs-fg"></div></div>`).join('');
  $('#app').innerHTML=`<div class="bar"><label class="pri" style="flex:1 1 140px;text-align:center;cursor:pointer;border-radius:999px;padding:6px 14px;background:var(--accent);color:var(--on);font-size:15px">Add a picture frame<input id="tfile" type="file" accept="image/*" class="hide"></label></div>
  <div class="bcw">${cases}${auds.length&&ebs.length?(()=>{const pw=Math.min(APW,1000),cw2=Math.floor((pw-12)*.58);return `<div class="pair">${ctHtml(auds,cw2)}${tvHtml(ebs,pw-12-cw2)}</div>`})():`${auds.length?ctHtml(auds,CW):''}${ebs.length?tvHtml(ebs,TW):''}`}${nRk>1?`<div class="pair">${rkHtml}</div>`:rkHtml}</div>${colls().map(c=>collShelf(c,W)).join('')}
@@ -1611,6 +1669,8 @@ document.addEventListener('click',e=>{
  if(x=g('[data-rd]')){view=x.dataset.rd==='back'?'today':'read';render();scrollTo(0,0);return}
  if(x=g('[data-gq]')){filt.q=filt.q.toLowerCase()===x.dataset.gq.toLowerCase()?'':x.dataset.gq;vLib();return}
  if(x=g('[data-ede]')){openEd(x.dataset.ede);return}
+ if(x=g('[data-dupc]')){const ids=x.dataset.dupc.split(','),t=S.books.find(b=>b.id===ids[0]);ids.slice(1).forEach(id=>combine(t,S.books.find(b=>b.id===id)));render();if(t)toast(`Combined. “${t.title}” now has ${edN(t)} editions.`);return}
+ if(x=g('[data-dupk]')){dupOk.add(x.dataset.dupk);try{localStorage.setItem('bs-dupok',JSON.stringify([...dupOk]))}catch(e){}list();return}
  if(x=g('[data-lv]')){LV=x.dataset.lv;try{localStorage.setItem('bs-lv',LV)}catch(e){}vLib();return}
  if(x=g('[data-gsall]')){GSALL=!GSALL;vLib();return}
  
@@ -1620,6 +1680,7 @@ document.addEventListener('click',e=>{
  if(x=g('[data-tr]')){trId=x.dataset.tr;$('#t_img').src=ref(S.trinkets.find(t=>t.id===trId).src);$('#td').showModal();return}
  if(x=g('[data-dl]')){const l=S.log.find(l=>l.id===x.dataset.dl);S.log=S.log.filter(l=>l.id!==x.dataset.dl);save();render();return}
  if(x=g('[data-rv-add]')){revAdd([x.dataset.rvAdd]);return}
+ if(x=g('[data-rv-sep]')){const r=S.review.find(v=>v.id===x.dataset.rvSep);if(r){r.sep=true;save();render()}return}
  if(x=g('[data-rv-retry]')){bsRetry([x.dataset.rvRetry]);return}
  if(x=g('[data-rv-edit]')){const r=S.review.find(y=>y.id===x.dataset.rvEdit);if(r)openBook(null,r);return}
  if(x=g('[data-rv-del]')){S.review=S.review.filter(y=>y.id!==x.dataset.rvDel);save();render();return}
@@ -1641,7 +1702,7 @@ document.addEventListener('click',e=>{
   if(a==='sb')$('#sbd').showModal();if((a==='od'||a==='backup')&&$('#sbd').open)$('#sbd').close();
   if(a==='add')openBook();if(a==='batch')bsOpen();if(a==='bsdone'){bsStop();$('#bsd').close();view='review';render()}if(a==='bsadd'){bsSeen.delete($('#bs_isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase());bsAddIsbn($('#bs_isbn').value,'typed');$('#bs_isbn').value=''}if(a==='bsphoto')$('#bs_file').click();if(a==='blopen'){blCount();$('#bld').showModal()}if(a==='blfile')$('#bl_file').click();if(a==='blgo')blGo();if(a==='revretry'){bsRetry();bsWork()}if(a==='revall')revAdd(S.review.filter(r=>r.status==='ready').map(r=>r.id));if(a==='ddedit'){$('#dd').close();openBook(detId)}if(a==='od'){$('#o_cid').value=localStorage.getItem('bs-cid')||'';$('#o_auth').value=localStorage.getItem('bs-auth')||'common';$('#o_st').textContent=$('#cs').textContent;$('#o_ru').textContent=RU();$('#odd').showModal()}if(a==='oconn')oConn();if(a==='osync')pull();if(a==='oout')oOut();if(a==='oreset')oReset();
   if(a==='save')saveBook();if(a==='scan')scan();if(a==='lookup')lookup();if(a==='scstop')scStop();if(a==='scphoto'){scStop();$('#sc_file').click()}if(a==='rmcov'){pend.cov='';imgNote()}if(a==='rmsp'){pend.sp='';F('usesp').checked=false;imgNote()}
-  if(a==='close')x.closest('dialog').close();if(a==='mropen'){if($('#sbd').open)$('#sbd').close();mrOpen()}if(a==='mrgo')mrGo();if(a==='mrsave')mrSave();if(a==='mrcopy')mrCopy();if(a==='mrjs')mrJsSave();if(a==='mrjsc')mrJsCopy();if(a==='edadd')openEd();if(a==='edsave')edSave();if(a==='eddel')edDel(x);if(a==='edrmcov'){edPend='';edImg()}
+  if(a==='close')x.closest('dialog').close();if(a==='mropen'){if($('#sbd').open)$('#sbd').close();mrOpen()}if(a==='mrgo')mrGo();if(a==='mrsave')mrSave();if(a==='mrcopy')mrCopy();if(a==='mrjs')mrJsSave();if(a==='mrjsc')mrJsCopy();if(a==='edadd')openEd();if(a==='cmbopen')cmbOpen();if(a==='cmbgo')cmbGo();if(a==='edsave')edSave();if(a==='eddel')edDel(x);if(a==='edrmcov'){edPend='';edImg()}
   if(a==='aplisten'){$('#dd').close();apOpen(detId)}if(a==='aplink'){$('#dd').close();abOpen(detId)}
   if(a==='appp')apPP();if(a==='apback')apSeek(-30);if(a==='apfwd')apSeek(30);if(a==='apprev')apPrev();if(a==='apnext')apJump(AP.i+1);
   if(a==='apstop')apStop();if(a==='pvhid'){PVH=!PVH;render()}if(a==='gdrop'){let n_=0;S.books.forEach(b=>{if(gOff(b).length){b.genres=b.genres.filter(g=>GALL.includes(g));n_++}});save();render();toast(`Removed unlisted genres from ${n_} ${n_===1?'book':'books'}.`)}if(a==='apopen'){view='player';render();apList()}if(a==='apdet')openDet(AP.id);
