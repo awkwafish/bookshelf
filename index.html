@@ -417,7 +417,7 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 <div class="row"><button id="ab_use" class="pri hide" data-act="abuse"></button><button id="ab_auto" class="pri hide" data-act="amscan">Match books in this folder</button><button id="ab_imp" class="pri hide" data-act="impscan">Import the audiobooks in this folder</button><button id="ab_rm" class="danger hide" data-act="abrm">Remove link</button><button data-act="close">Cancel</button></div>
 </div></dialog>
 <div id="apb" class="hide" role="region" aria-label="Audiobook player"><i id="apb_bar"></i><button id="apb_open" data-act="apopen" aria-label="Open player"><span id="apb_cv" aria-hidden="true"></span><span class="apb-tx"><b id="apb_t"></b><small id="apb_s"></small></span></button><button id="apb_pp" class="pri" data-act="appp" aria-label="Play"></button><button data-act="apstop" aria-label="Stop and close player">✕</button></div>
-<dialog id="addd" aria-labelledby="add_t"><div class="fm"><h2 id="add_t">Add books</h2><div class="sb-o"><button data-act="add"><b>Add one book</b><small>Type it in, or scan its barcode to fill in the details</small></button><button data-act="batch"><b>Scan several</b><small>Scan barcodes one after another into your review pile</small></button><button data-act="blopen"><b>Import a list</b><small>Paste or upload a list of ISBNs</small></button><button data-act="impopen"><b>Import audiobook folders</b><small>Add every audiobook in a OneDrive folder, with its audio linked</small></button></div><div class="row"><button data-act="close">Close</button></div></div></dialog>
+<dialog id="addd" aria-labelledby="add_t"><div class="fm"><h2 id="add_t">Add books</h2><div class="sb-o"><button data-act="add"><b>Add one book</b><small>Type it in, or scan its barcode to fill in the details</small></button><button data-act="batch"><b>Scan several</b><small>Scan barcodes one after another into your review pile</small></button><button data-act="blopen"><b>Import a list</b><small>Paste or upload a list of ISBNs</small></button><button data-act="impopen"><b>Import audiobook folders</b><small>Add every audiobook in a OneDrive folder, with its audio linked</small></button><button data-act="isbnfill"><b>Fill in missing ISBNs</b><small>Look up an ISBN for every book that doesn’t have one</small></button></div><div class="row"><button data-act="close">Close</button></div></div></dialog>
 <dialog id="sbd" aria-labelledby="sb_t"><div class="fm"><h2 id="sb_t">Sync &amp; backup</h2><div class="sb-o"><button data-act="od"><b>OneDrive sync</b><small>Connect, sync now or sign out</small></button><button data-act="backup"><b>Backup</b><small>Copy your library as text, or restore from a copy</small></button><button data-act="mropen"><b>Neocities page</b><small>Make a read-only bookshelf page you can upload and share</small></button></div><div class="row"><button data-act="close">Close</button></div></div></dialog>
 <dialog id="mrd" aria-labelledby="mr_t"><div class="fm"><h2 id="mr_t">Neocities page</h2><p class="note" style="margin:0">Pick what goes on your public bookshelf: books on the top shelf, audiobooks on the second, graphic novels face out on the bottom. It&rsquo;s a snapshot, so make it again after you add books and upload the new file over the old one. For the Library on your map site, use <b>Save books.js</b> instead.</p><label>Page title<input id="mr_title"></label><div id="mr_list" class="mr-list"></div><div class="row"><button class="pri" id="mr_go" data-act="mrgo">Make the page</button><button id="mr_cp" class="hide" data-act="mrcopy">Copy HTML</button><button id="mr_js" class="pri hide" data-act="mrjs">Save books.js</button><button id="mr_jsc" class="hide" data-act="mrjsc">Copy books.js</button><button data-act="close">Close</button></div></div></dialog>
 <dialog id="amd" aria-labelledby="am_t"><div class="fm"><h2 id="am_t">Matched audiobooks</h2><p id="am_note" class="note" style="margin:0"></p><ul id="am_list" class="ap-list am-list"></ul><div class="row"><button id="am_go" class="pri" data-act="amlink">Link selected</button><button data-act="close">Cancel</button></div></div></dialog>
@@ -1379,19 +1379,38 @@ function impGo(){let L=0,E=0,N=0;const mins=p=>p.ms?Math.round(p.ms/60000):0;
  $('#impd').close();save();if(N){view='review';bsWork()}render();
  toast([L?`Linked audio to ${L} ${L===1?'book':'books'}.`:'',E?`Added ${E} audiobook ${E===1?'edition':'editions'}.`:'',N?`${N} new ${N===1?'book is':'books are'} in your review pile, looking up details now.`:''].filter(Boolean).join(' ')||'Nothing was imported.')}
 /* look up an imported audiobook: its ISBN if the folder had one, otherwise its title */
-async function isbnFor(title){const q='intitle:'+encodeURIComponent('"'+normT(title)+'"');
+async function isbnFor(title,author){const nt=normT(title),ln=author?lastName(String(author).split(/,|&| and /)[0]):'';
+ const q='intitle:'+encodeURIComponent('"'+nt+'"')+(ln?'+inauthor:'+encodeURIComponent(ln):'');
  const j=await fj('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&q='+q);if(j&&j._err===429)return{busy:true};
- const vs=((j&&j.items)||[]).map(i=>i.volumeInfo||{}).filter(v=>normT(v.title)===normT(title)&&(v.authors||[]).length);
- if(!vs.length)return null;const au=lastName(vs[0].authors[0]),same=vs.filter(v=>v.authors.some(a=>lastName(a)===au));
- if(same.length<Math.ceil(vs.length*.6))return null;
+ const vs=((j&&j.items)||[]).map(i=>i.volumeInfo||{}).filter(v=>normT(v.title)===nt&&(v.authors||[]).length);
+ if(!vs.length)return null;let same;
+ if(ln)same=vs.filter(v=>v.authors.some(a=>lastName(a)===ln));
+ else{const au=lastName(vs[0].authors[0]);same=vs.filter(v=>v.authors.some(a=>lastName(a)===au));if(same.length<Math.ceil(vs.length*.6))return null}
  for(const v of same){const id=(v.industryIdentifiers||[]).find(x=>x.type==='ISBN_13');if(id)return{isbn:id.identifier,author:v.authors.join(', ')}}return null}
+const unab=t=>String(t||'').replace(/\s*\((un)?abridged\)\s*$/i,'').trim();
 async function impLook(d){let busy=false;
  if(d.isbn){const r=await gather(d.isbn,{title:d.title});if(r.found)return Object.assign(r,{isbn:d.isbn});busy=busy||r.busy}
  const h=await isbnFor(d.title);if(h&&h.busy)busy=true;
- if(h&&h.isbn){const r=await gather(h.isbn,{title:d.title,author:h.author});if(r.found)return Object.assign(r,{isbn:h.isbn,title:r.title||d.title});busy=busy||r.busy}
+ if(h&&h.isbn){const r=await gather(h.isbn,{title:d.title,author:h.author});if(r.found)return Object.assign(r,{isbn:h.isbn,title:unab(r.title)||d.title});busy=busy||r.busy}
  const ap=await apple('',d.title,'',0);
- if(ap)return{found:true,title:ap.title||d.title,author:ap.author,pages:0,genres:pickGenres(ap.genres||[],ap.genres||[]),series:null,summary:short(ap.desc||''),format:'audiobook',covers:ap.cover?[ap.cover]:[],isbn:d.isbn||''};
+ if(ap&&!d.isbn&&ap.author){try{const h2=await isbnFor(ap.title||d.title,ap.author);if(h2&&h2.isbn)d=Object.assign({},d,{isbn:h2.isbn})}catch(e){}}
+ if(ap)return{found:true,title:unab(ap.title)||d.title,author:ap.author,pages:0,genres:pickGenres(ap.genres||[],ap.genres||[]),series:null,summary:short(ap.desc||''),format:'audiobook',covers:ap.cover?[ap.cover]:[],isbn:d.isbn||''};
  return{found:false,busy}}
+
+/* ---------- Fill in missing ISBNs (title + author search on Google Books) ---------- */
+let isbnRun=false;
+async function isbnFill(){if(isbnRun)return toast('Already looking up ISBNs…');if($('#addd').open)$('#addd').close();
+ const todo=S.books.filter(b=>!lent(b)&&!b.isbn&&b.title&&b.author&&!b.sample);
+ if(!todo.length)return toast('Every book with an author already has an ISBN.');
+ isbnRun=true;let i=0,got=0,busy=0;toast(`Looking up ISBNs for ${todo.length} ${todo.length===1?'book':'books'}…`);
+ const work=async()=>{let b;while(b=todo[i++]){let h=null;
+   for(let t=0;t<3;t++){try{h=await within(isbnFor(b.title,b.author),20000)}catch(e){h=null}if(h&&h.busy){await nap(4000*(t+1));continue}break}
+   if(h&&h.busy)busy++;
+   else if(h&&h.isbn){const x=S.books.find(y=>y.id===b.id);if(x&&!x.isbn){x.isbn=h.isbn;got++;save()}}
+   if(i%6===0)toast(`Looking up ISBNs… ${Math.min(i,todo.length)} of ${todo.length}`);await nap(200)}};
+ try{await Promise.all([work(),work(),work()])}finally{isbnRun=false}
+ render();const miss=todo.length-got;
+ toast(`Added ISBNs to ${got} ${got===1?'book':'books'}.`+(miss?` ${miss} couldn’t be matched${busy?' (some because the lookup service was busy, so try again later)':''}.`:''))}
 /* ---------- Audiobook player (streams from OneDrive) ---------- */
 const AEXT=/\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|mp4)$/i;
 const isAud=it=>!!it.file&&(AEXT.test(it.name)||/^audio\//.test(it.file.mimeType||''));
@@ -1774,7 +1793,7 @@ document.addEventListener('click',e=>{
   if(a==='aplisten'){$('#dd').close();apOpen(detId)}if(a==='aplink'){$('#dd').close();abOpen(detId)}
   if(a==='appp')apPP();if(a==='apback')apSeek(-30);if(a==='apfwd')apSeek(30);if(a==='apprev')apPrev();if(a==='apnext')apJump(AP.i+1);
   if(a==='apstop')apStop();if(a==='pvhid'){PVH=!PVH;render()}if(a==='gdrop'){let n_=0;S.books.forEach(b=>{if(gOff(b).length){b.genres=b.genres.filter(g=>GALL.includes(g));n_++}});save();render();toast(`Removed unlisted genres from ${n_} ${n_===1?'book':'books'}.`)}if(a==='apopen'){view='player';render();apList()}if(a==='apdet')openDet(AP.id);
-  if(a==='abuse'){const c_=AB.stack[AB.stack.length-1];if(c_)abSet({kind:'folder',id:c_.id,name:c_.name})}if(a==='abrm')abSet(null);if(a==='amopen')amOpen();if(a==='impopen')impOpen();if(a==='impscan')impScan();if(a==='impgo')impGo();if(a==='amscan')amScan();if(a==='amlink')amLink();
+  if(a==='abuse'){const c_=AB.stack[AB.stack.length-1];if(c_)abSet({kind:'folder',id:c_.id,name:c_.name})}if(a==='abrm')abSet(null);if(a==='amopen')amOpen();if(a==='impopen')impOpen();if(a==='isbnfill')isbnFill();if(a==='impscan')impScan();if(a==='impgo')impGo();if(a==='amscan')amScan();if(a==='amlink')amLink();
   if(a==='log')logIt();
   if(a==='del'){if(x.dataset.armed){S.books=S.books.filter(b=>b.id!==editId);S.log=S.log.filter(l=>l.bookId!==editId);save();$('#bd').close();render();toast('Deleted.')}else{x.dataset.armed=1;x.textContent='Tap again to delete'}}
   if(a==='clearsamples'){S.books=S.books.filter(b=>!b.sample);save();render()}
