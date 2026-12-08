@@ -376,7 +376,7 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 <label><input type="checkbox" value="hardcover">Hardcover</label><label><input type="checkbox" value="paperback">Paperback</label><label><input type="checkbox" value="ebook">Ebook</label><label><input type="checkbox" value="audiobook">Audiobook</label></div></div>
 <div class="row"><label>Own or borrowed<select id="f_own"><option value="own">I own it</option><option value="borrowed">Borrowed</option></select></label>
 <label id="r_from">Borrowed from (library, person)<input id="f_from"></label></div>
-<p class="note hide" id="f_bnote" style="margin:0">Borrowed books are logged as read. They count in your reading stats and show under Borrowed books in the Library, but not on your shelves.</p>
+<p class="note hide" id="f_bnote" style="margin:0">Borrowed books show under Borrowed books in the Library, not on your shelves. Set the reading status as usual: they count in your reading stats once you mark them read.</p>
 <div class="row"><label id="r_pages">Page count<input id="f_pages" type="number" min="0"></label>
 <label id="r_len">Audio length (hours)<input id="f_h" type="number" min="0"></label><label id="r_len2">minutes<input id="f_m" type="number" min="0" max="59"></label></div>
 <div class="row"><label>Reading status<select id="f_status"><option value="backlog">To read</option><option value="reading">Reading now</option><option value="read">Read</option></select></label>
@@ -639,7 +639,7 @@ function pieces(b){const p=[];if(phys(b))p.push({b,kind:isComic(b)?'comic':'book
 const F=id=>$('#f_'+id);
 function syncForm(){gpRender();
  const fm=[...document.querySelectorAll('#f_fmts input:checked')].map(i=>i.value);
- const bor=F('own').value==='borrowed';$('#r_from').classList.toggle('hide',!bor);if(bor)F('status').value='read';F('status').disabled=bor;$('#f_bnote').classList.toggle('hide',!bor);
+ const bor=F('own').value==='borrowed';$('#r_from').classList.toggle('hide',!bor);F('status').disabled=false;$('#f_bnote').classList.toggle('hide',!bor);
  $('#r_pages').classList.toggle('hide',!fm.some(x=>x!=='audiobook'));
  $('#r_len').classList.toggle('hide',!fm.includes('audiobook'));$('#r_alink').classList.toggle('hide',!fm.includes('audiobook'));$('#r_elink').classList.toggle('hide',!fm.includes('ebook'));$('#r_len2').classList.toggle('hide',!fm.includes('audiobook'));
  const st=F('status').value;$('#r_year').classList.toggle('hide',st!=='read');$('#r_fin').classList.toggle('hide',st!=='read');$('#r_mon').classList.toggle('hide',st!=='read');$('#r_prog').classList.toggle('hide',st!=='reading');asEdSync()
@@ -870,7 +870,7 @@ function list(){
  const grpOf=b=>SM!=='series'?'':((b.series||'').trim()||'\u0000solo'),grpName=g=>g==='\u0000solo'?(filt.c?'Related books':'Not in a series'):g;
  const withHeads=(row,head)=>{let last=null,o='';r.forEach(b=>{const g=grpOf(b);if(SM==='series'&&art(g)!==art(last)&&(ser.length||g!=='\u0000solo')){const n=r.filter(x=>art(grpOf(x))===art(g)).length;o+=head(esc(grpName(g))+(g==='\u0000solo'?'':` · ${n} ${n===1?'book':'books'}`));last=g}o+=row(b)});return o};
  const lc=$('#lcount'),ncp=r.reduce((a,b)=>a+edN(b),0);if(lc)lc.textContent=r.length+(r.length===1?' book':' books')+(ncp>r.length?` · ${ncp} editions`:'')+(bw.length?` · ${bw.length} borrowed`:'');
- const bwH=bw.length?`<section class="bw" aria-label="Borrowed books"><h2 class="coll-h">Borrowed books</h2><p class="note coll-n">${bw.length} ${bw.length===1?'book':'books'} you’ve read but don’t own. ${bw.length===1?'It isn’t':'They aren’t'} on your shelves, only in your reading stats.</p><ul class="lv">${bw.map(listRow).join('')}</ul></section>`:'';
+ const bwH=bw.length?`<section class="bw" aria-label="Borrowed books"><h2 class="coll-h">Borrowed books</h2><p class="note coll-n">${bw.length} ${bw.length===1?'book':'books'} you’ve borrowed. ${bw.length===1?'It isn’t':'They aren’t'} on your shelves. Borrowed books count in your reading stats once you mark them read.</p><ul class="lv">${bw.map(listRow).join('')}</ul></section>`:'';
  const none=bw.length?'':'<div class="empty">No books match. Use “Add book” to start your list.</div>';
  const dupH=filt.q||filt.c?'':dupBanner();
  if(LV==='list'){$('#list').innerHTML=dupH+(r.length?`<ul class="lv">${withHeads(b=>listRow(b)+(filt.c?edRows(b).map(c=>`<li class="lv-e">${esc(cpLine(c))}</li>`).join(''):''),h=>`<li class="lv-g" role="presentation">${h}</li>`)}</ul>`:none)+bwH;return}
@@ -1006,7 +1006,6 @@ function saveBook(){
  const o={title,author:F('author').value.trim(),genres:F('genres').value.split(',').map(x=>x.trim()).filter(Boolean),formats:fm,own:F('own').value,from:F('own').value==='borrowed'?F('from').value.trim():'',
  pages:fm.some(x=>x!=='audiobook')?+F('pages').value||0:0,mins:fm.includes('audiobook')?(+F('h').value||0)*60+(+F('m').value||0):0,status:F('status').value,year:F('status').value==='read'?(+F('year').value||''):'',
  page:+F('page').value||0,min:+F('min').value||0,summary:F('sum').value.trim(),isbn:F('isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase(),series:F('series').value.trim(),sno:+F('sno').value||0,sequelOf:F('seqof').value,coll:($('#f_csel').value==='\u0001new'?F('coll').value:$('#f_csel').value).trim(),ed:{pub:F('pub').value.trim(),yr:+F('pyr').value||'',ill:F('ill').value.trim(),cond:F('cond').value,src:F('src').value.trim(),acq:F('acq').value,notes:F('ednote').value.trim(),signed:F('signed').checked},cover:pend.cov,spine:pend.sp,useSpine:F('usesp').checked&&!!pend.sp};
- if(o.own==='borrowed'){o.status='read';o.year=+F('year').value||'';o.page=0;o.min=0}
  o.elink=fm.includes('ebook')?cleanUrl(F('elink').value):'';o.alink=fm.includes('audiobook')?cleanUrl(F('alink').value):'';
  const prevB=editId&&S.books.find(x=>x.id===editId),thisY=new Date().getFullYear();
  o.fin=o.status==='read'?F('fin').value:'';
