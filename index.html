@@ -131,18 +131,15 @@ label{display:block;font-size:13px;color:var(--muted)}label input,label select,l
 .cx-sp.rot{inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(-90deg)}
 .lb2.lb2p{padding:0;container-type:size;background:#2a2430}
 .cx-l{position:absolute;left:0;top:0;bottom:0;width:6%;background:rgba(235,240,240,.75);border-right:1.5px solid #1b1420}
-.cx span{display:block;font:600 max(8px,calc(var(--sh)*.48))/var(--sh) Fraunces,Georgia,serif;color:#F7ECD9;text-shadow:0 1px 0 rgba(27,20,32,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:600 12px/1.1 Fraunces,Georgia,serif;color:#F7ECD9;text-shadow:0 1px 0 rgba(27,20,32,.75);white-space:normal;overflow-wrap:break-word}
+.cx:not(.cx-p){display:flex;align-items:center}
+.pgd{flex:none;max-width:100%}.pgn{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;margin-top:14px;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.pga{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:2.5px solid #1b1420;border-radius:50%;background:#F8DD94;color:#1b1420;cursor:pointer;box-shadow:2px 3px 0 rgba(0,0,0,.25)}
+.pga:disabled{opacity:.3;box-shadow:none;cursor:default}.pga svg{width:20px;height:20px;display:block}
 .cx-r{position:absolute;right:4px;top:-1px;width:6px;height:60%;background:#F8DD94;border:1px solid #1b1420;border-top:0}
 .cx-e{border-radius:3px;background:rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 .ct-star{position:absolute;pointer-events:none;height:auto}
-.ct-top{position:absolute;left:0;right:0;bottom:calc(100% + 2px);z-index:2;pointer-events:none}
-.cxp{position:absolute;pointer-events:none}.cxr{position:absolute;left:50%;top:50%;pointer-events:auto}
-.cxf{position:relative;flex:none;padding:0;border:2px solid #1b1420;border-radius:5px;background:linear-gradient(135deg,rgba(255,255,255,.8),rgba(205,215,220,.8));box-shadow:3px 4px 0 rgba(0,0,0,.28);overflow:hidden;cursor:pointer}
-.cxf::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.38) 38%,transparent 46%);pointer-events:none}
-.cxf-h{position:absolute;left:0;top:0;bottom:0;width:8px;background:rgba(255,255,255,.6);border-right:1.5px solid #1b1420}
-.cxf-c{position:absolute;left:calc(50% + 4px);top:50%;transform:translate(-50%,-50%) rotate(-90deg);border:1.5px solid #1b1420;display:flex;flex-direction:column;justify-content:space-between;padding:6px;color:#F0E1BE;text-align:left;overflow:hidden;background-image:linear-gradient(90deg,rgba(255,255,255,.18) 0 10%,transparent 10%)}
-.cxf-c b{font:600 12px/1.15 Fraunces,Georgia,serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.cxf-c small{flex:none;font-size:9.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 
 .tv{position:relative;flex:none;padding-top:calc(var(--t)*9)}
 .tv-rm{position:absolute;top:0;left:30%;width:44%;transform:rotate(-4deg);z-index:2;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.25))}
@@ -769,56 +766,47 @@ async function up(file,max,png){
 /* ---------- Cassette wall rack (audiobooks) ---------- */
 const CT_ROWS=14;
 const ctStar=(x,y,s)=>`<svg class="ct-star" style="left:${x}%;top:${y}%;width:${s}%" viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0-14C2-4 4-2 14 0C4 2 2 4 0 14C-2 4-4 2-14 0C-4-2-2-4 0-14Z" fill="#fff" stroke="#1b1420" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
-function ctHtml(list,CW){
- const cols=CW>=520?4:3,fr=Math.round(CW*.05),dv=Math.max(4,Math.round(CW*.016)),cw=(CW-2*fr-(cols-1)*dv)/cols,sh=Math.max(18,Math.round(cw*.2)),per=cols*CT_ROWS,out=[];
- for(let k=0;k===0||k*per<list.length;k++){const chunk=list.slice(k*per,(k+1)*per);let colsH='';
+/* One shelf at a time: when a shelf fills up, arrows under it turn to the next one. SHP remembers the page per shelf; pad keeps neighbours level. */
+const SHP={};
+function paged(key,n,draw,pad){const i=SHP[key]=Math.max(0,Math.min(n-1,SHP[key]||0)),
+ a=(d,l,p)=>`<button type="button" class="pga" data-pg="${esc(key)}" data-pd="${d}" aria-label="${l} shelf"${i+d<0||i+d>=n?' disabled':''}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+ return `<div class="pgd">${draw(i)}${n>1?`<div class="pgn" role="group" aria-label="Turn shelves">${a(-1,'Previous','M12.5 3.5L6 10L12.5 16.5')}<span>Shelf ${i+1} of ${n}</span>${a(1,'Next','M7.5 3.5L14 10L7.5 16.5')}</div>`:pad?'<div class="pgn"></div>':''}</div>`}
+function pgTurn(k,d){SHP[k]=(SHP[k]||0)+d;vShelf();const b=[...document.querySelectorAll('.pga')].filter(x=>x.dataset.pg===k),t=b.find(x=>+x.dataset.pd===d&&!x.disabled)||b.find(x=>!x.disabled);if(t)t.focus({preventScroll:true})}
+const ctCols=CW=>CW>=520?3:2,ctPages=(n,CW)=>Math.max(1,Math.ceil(n/(ctCols(CW)*CT_ROWS)));
+function ctHtml(list,CW,pad){
+ const cols=ctCols(CW),fr=Math.round(CW*.05),dv=Math.max(4,Math.round(CW*.016)),cw=(CW-2*fr-(cols-1)*dv)/cols,sh=30,per=cols*CT_ROWS;
+ return paged('audio',ctPages(list.length,CW),k=>{const chunk=list.slice(k*per,(k+1)*per);let colsH='';
   for(let c=0;c<cols;c++){let slots='';for(let r=0;r<CT_ROWS;r++){const b=chunk[c*CT_ROWS+r];
    slots+=b?(sp=>`<button class="cx${sp?' cx-p':''}" data-edit="${b.id}" title="${esc(b.title)} by ${esc(b.author)} (audiobook)" style="background-color:${col(b)}">${sp?`<img class="cx-sp" src="${sp}" alt="" onload="cxSpFit(this)"><span class="cx-hold">x</span>`:`<i class="cx-l"></i><span>${esc(b.title)}</span>`}${b.status==='reading'?'<i class="cx-r"></i>':''}</button>`)(b.useSpine&&RFS(b.spine)):'<i class="cx-e"></i>'}
    colsH+=`<div class="ctc">${slots}</div>`}
-  out.push(`<div class="ct" data-cw="${Math.round(cw)}" role="group" aria-label="Audiobooks" style="width:${CW}px;padding:${fr}px;gap:${dv}px;grid-template-columns:repeat(${cols},1fr);--sh:${sh}px">${colsH}${ctStar(-3,-3,7)}${ctStar(95,40,5)}</div>`)}
- return out.join('')}
-/* Audiobook racks and the ebook TV. Phones: everything stacked at full width. Wider: first rack beside the TV, further racks below it, two to a row. */
-function audEbHtml(auds,ebs,APW,CW,TW){
+  return `<div class="ct" data-cw="${Math.round(cw)}" role="group" aria-label="Audiobooks" style="width:${CW}px;padding:${fr}px;gap:${dv}px;grid-template-columns:repeat(${cols},minmax(0,1fr));--sh:${sh}px">${colsH}${ctStar(-3,-3,7)}${ctStar(95,40,5)}</div>`},pad)}
+/* Audiobook rack and ebook TV: beside each other when there is room, stacked at full width on phones. */
+function audEbHtml(auds,ebs,APW,CW,TW,pad){
  const fit=w=>Math.min(w,APW-8);
- if(!auds.length||!ebs.length)return (auds.length?ctHtml(auds,fit(CW)):'')+(ebs.length?tvHtml(ebs,fit(TW)):'');
- if(APW<600)return ctHtml(auds,fit(CW))+tvHtml(ebs,fit(TW));
- const pw=Math.min(APW,1000)-8,cw=Math.floor((pw-12)*.58),per=(cw>=520?4:3)*CT_ROWS,rest=auds.slice(per),half=Math.floor((pw-12)/2);
- return `<div class="pair">${ctHtml(auds.slice(0,per),cw)}${tvHtml(ebs,pw-12-cw)}</div>${rest.length?`<div class="pair" style="flex-wrap:wrap;row-gap:24px">${ctHtml(rest,half>=340?half:Math.min(pw,600))}</div>`:''}`}
+ if(APW<600||!auds.length||!ebs.length)return (auds.length?ctHtml(auds,fit(CW),pad):'')+(ebs.length?tvHtml(ebs,fit(TW),pad):'');
+ const pw=Math.min(APW,1000)-8,cw=Math.floor((pw-12)*.58);
+ return `<div class="pair">${ctHtml(auds,cw,pad)}${tvHtml(ebs,pw-12-cw,pad)}</div>`}
 function cxSpFit(i){if(i.naturalHeight>i.naturalWidth)i.classList.add('rot')}
-function cxFront(b,W,H){const cv=RFS(b.cover),rib=b.status==='reading'?'<i class="cx-r"></i>':'';
- return `<button class="cxf" data-edit="${b.id}" title="${esc(b.title)} by ${esc(b.author)} (audiobook)" style="width:${W}px;height:${H}px"><i class="cxf-h"></i><span class="cxf-c" style="width:${H-10}px;height:${W-18}px;${cv?`background:#2a2430 url('${cv}') center/cover`:`background-color:${col(b)}`}">${cv?'':`<b>${esc(b.title)}</b><small>${esc(b.author||'')}</small>`}</span>${rib}</button>`}
-function ctRnd(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
-function ctPromote(){document.querySelectorAll('.ct').forEach(ct=>{if((+ct.dataset.cw||100)<70)return;const over=[...ct.querySelectorAll('.cx')].filter(x=>{const s=x.querySelector('span');return s&&txOver(s)});if(!over.length)return;
- const RW=ct.offsetWidth,W=Math.round(Math.max(78,Math.min(RW*.94/3*.98,150))),H=Math.round(W*.64),IN=Math.round(RW*.03),AV=RW-2*IN;
- let top=ct.querySelector('.ct-top');if(!top){top=document.createElement('div');top.className='ct-top';ct.appendChild(top)}
- const its=[];over.forEach(x=>{const b=S.books.find(y=>y.id===x.dataset.edit);if(!b)return;const c=x.parentElement;x.remove();c.insertAdjacentHTML('beforeend','<i class="cx-e"></i>');
-  const r=ctRnd(b.id),up=r()<.4;its.push({b,up,fw:up?H:W,fh:up?W:H,ang:(up?90:0)+(r()-.5)*(up?7:6)})});
- const rows=[];let row=[],rw=0;its.forEach(it=>{if(row.length&&rw+it.fw>AV){rows.push(row);row=[];rw=0}row.push(it);rw+=it.fw});if(row.length)rows.push(row);
- const sky=new Array(RW+1).fill(0);let html='',z=0,th=0;
- rows.forEach((rw_,ri)=>{const tot=rw_.reduce((a,it)=>a+it.fw,0);let x=IN+Math.round((AV-tot)/2)+(ri%2?Math.round(W*.18):0);x=Math.max(4,Math.min(RW-tot-8,x));
-  rw_.forEach(it=>{const x0=Math.round(x),x1=Math.min(RW,x0+it.fw);let bot=0;for(let k=x0;k<x1;k++)bot=Math.max(bot,sky[k]);bot=bot?bot-1:0;
-   for(let k=x0;k<x1;k++)sky[k]=bot+it.fh;th=Math.max(th,bot+it.fh);
-   html+=`<div class="cxp" style="left:${x0}px;bottom:${bot}px;width:${it.fw}px;height:${it.fh}px;z-index:${++z}"><div class="cxr" style="transform:translate(-50%,-50%) rotate(${it.ang.toFixed(1)}deg)">${cxFront(it.b,W,H)}</div></div>`;x+=it.fw})});
- top.innerHTML=html;top.querySelectorAll('.cxf-c b').forEach(t=>{let fs=12;while(fs>7.5&&(t.scrollWidth>t.clientWidth||t.scrollHeight>t.clientHeight+1)){fs-=.5;t.style.fontSize=fs+'px'}});top.style.height=th+'px';ct.style.marginTop=(th+10)+'px'})}
 /* ---------- CRT TV channel guide (ebooks) ---------- */
 const clk=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 setInterval(()=>document.querySelectorAll('.tv-clock').forEach(e=>e.textContent=clk()),30000);
 const TV_REMOTE=`<svg class="tv-rm" viewBox="0 0 240 70" aria-hidden="true"><rect x="4" y="6" width="232" height="58" rx="14" fill="#2b2731" stroke="#1b1420" stroke-width="5"/><rect x="16" y="16" width="70" height="38" rx="8" fill="#3a3541"/><circle cx="32" cy="28" r="6" fill="#8F4B4B" stroke="#1b1420" stroke-width="2.5"/><g fill="#d9d2c4" stroke="#1b1420" stroke-width="2">${[0,1,2,3].map(i=>[0,1].map(j=>`<rect x="${100+i*20}" y="${18+j*18}" width="13" height="10" rx="3"/>`).join('')).join('')}</g><circle cx="200" cy="35" r="17" fill="#364062" stroke="#1b1420" stroke-width="3"/><path d="M200 24V46M189 35H211" stroke="#F0E1BE" stroke-width="4" stroke-linecap="round"/><path d="M22 14H70" stroke="rgba(255,255,255,.18)" stroke-width="4" stroke-linecap="round"/></svg>`;
-function tvHtml(list,TW){
+const TV_N=12;
+function tvHtml(list,TW,pad){
  const order={reading:0,backlog:1,read:2},eb=list.slice().sort((a,b)=>order[a.status]-order[b.status]||ak(a).localeCompare(ak(b)));
  const now=eb.find(b=>b.status==='reading')||eb.find(b=>b.status==='backlog')||eb[0];
  const tag=b=>b.status==='reading'?'NOW READING':b.status==='read'?`READ${b.year?' '+b.year:''}`:'UP NEXT';
- const row=(b,i)=>`<button class="tv-row" data-edit="${b.id}" title="${esc(b.title)} by ${esc(b.author)} (ebook)"><span class="tv-ch">${i+2}<small>${esc((mainG(b)||'BOOK').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'BK')}</small></span><span class="tv-ti"><b>${esc(b.title)}</b><small>${esc(b.author||'')}</small></span><span class="tv-tag t-${b.status}">${tag(b)}</span></button>`;
- const rows=eb.map(row).join(''),roll=eb.length>3;
+ return paged('ebook',Math.max(1,Math.ceil(eb.length/TV_N)),pg=>{const row=(b,i)=>`<button class="tv-row" data-edit="${b.id}" title="${esc(b.title)} by ${esc(b.author)} (ebook)"><span class="tv-ch">${pg*TV_N+i+2}<small>${esc((mainG(b)||'BOOK').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'BK')}</small></span><span class="tv-ti"><b>${esc(b.title)}</b><small>${esc(b.author||'')}</small></span><span class="tv-tag t-${b.status}">${tag(b)}</span></button>`;
+ const cur=eb.slice(pg*TV_N,(pg+1)*TV_N),rows=cur.map(row).join(''),roll=cur.length>3;
  const promo=now?`<div class="tv-promo"><span class="tv-pl">${now.status==='reading'?'Now reading':'Coming up'}</span><b>${esc(now.title)}</b>${now.status==='reading'&&frac(now)>0?`<span class="tv-pb"><i style="width:${Math.round(frac(now)*100)}%"></i></span>`:`<small>${esc(now.author||'')}</small>`}</div>`:'';
  return `<div class="tv" role="group" aria-label="Ebooks" style="width:${TW}px;--t:${(TW/100).toFixed(3)}px">${TV_REMOTE}
  <div class="tv-cab"><div class="tv-bez"><div class="tv-scr">
   <div class="tv-top"><span class="tv-logo">Book Guide</span><span class="tv-clock">${clk()}</span></div>
   ${promo}
-  <div class="tv-list">${eb.length?`<div class="tv-roll${roll?' on':''}" style="--n:${eb.length}">${rows}${roll?rows.replace(/<button /g,'<button tabindex="-1" aria-hidden="true" '):''}</div>`:'<p class="tv-empty">No ebooks on tonight. Add a book with the Ebook format to see it here.</p>'}</div>
+  <div class="tv-list">${eb.length?`<div class="tv-roll${roll?' on':''}" style="--n:${cur.length}">${rows}${roll?rows.replace(/<button /g,'<button tabindex="-1" aria-hidden="true" '):''}</div>`:'<p class="tv-empty">No ebooks on tonight. Add a book with the Ebook format to see it here.</p>'}</div>
  </div></div>
  <div class="tv-pan"><span class="tv-spk"></span><span class="tv-btns"><i></i><i></i><i></i><i class="tv-led"></i></span><span class="tv-knob"></span><span class="tv-knob"></span><span class="tv-spk"></span></div></div>
- ${ctStar(97,3,5)}${ctStar(-2,62,4)}</div>`}
+ ${ctStar(97,3,5)}${ctStar(-2,62,4)}</div>`},pad)}
 /* ---------- Comic rack ---------- */
 const isComic=b=>(b.genres||[]).some(g=>/graphic|comic|manga|webtoon/i.test(g));
 /* Magazine rack: 4 tiers of 5 face-out pockets (20 comics); more comics start another rack. viewBox 600 x 820 */
@@ -1075,7 +1063,7 @@ function flow(items,idxs,cap){cap=cap||capOf;
 }
 const frame=t=>{const h=fh(t);return `<div class="f2" data-tr="${t.id}" role="button" tabindex="0" title="Picture frame"><div class="mt"><img src="${RFS(t.src)}" alt="Picture" style="width:${U(h)};height:${U(h)}"></div></div>`};
 
-async function addTrinket(e){const f=e.target.files[0];if(!f)return;try{const src=await up(f,320,1);S.trinkets.push({id:uid(),src,cb:0,side:'M',in:4.5});save();vShelf();toast('Frame added. Tap it to choose where it hangs.')}catch(err){toast('That image could not be read.')}}
+async function addTrinket(e){const f=e.target.files[0];if(!f)return;try{const src=await up(f,320,1);S.trinkets.push({id:uid(),src,cb:(SHP.books||0)*NC,side:'M',in:4.5});save();vShelf();toast('Frame added. Tap it to choose where it hangs.')}catch(err){toast('That image could not be read.')}}
 
 /* ---------- Barcode scan and ISBN lookup ---------- */
 let scOn=false,scStream=null,scTimer=null,scZ=null;
@@ -1648,15 +1636,14 @@ function ozStair(its,r){const pu=800/OZ_UN;let x=r.x1+r.o*pu,prev=null;
  return its.map(i=>{const html=i.html(r.h);x+=i.w*pu;if(!/^<button class="b2/.test(html))return html;
   let h=prev==null?r.h:prev+(r.stair<0?-.55:.5);if(r.stair<0)h=Math.min(h,(r.y1-OZ_PLANK(x))/pu-.25);h=Math.max(3,Math.min(10.4,h));prev=h;
   return html.replace(/height:calc\(var\(--u\)\*[\d.]+\)/,`height:calc(var(--u)*${h.toFixed(2)})`)}).join('')}
-function ozShelf(items,W){const rows=ozRows(),H=Math.round(W*OZ_R),px=(W/OZ_UN).toFixed(3);
- return ozFlow(items).map(sc=>`<div class="oz" role="group" aria-label="Emerald sculpture shelf" style="--u:${px}px;width:${W}px;height:${H}px">${sc.map((its,ri)=>{const r=rows[ri];return its.length?`<div class="vr${ri?'':' l'}" style="left:${r.x}%;top:${r.y}%;width:calc(var(--u)*${r.len.toFixed(2)});transform:rotate(${r.ang.toFixed(1)}deg)"><div class="vi" style="${r.end?`right:calc(var(--u)*${r.e})`:`left:calc(var(--u)*${r.o})`}">${r.stair?ozStair(its,r):its.map(i=>r.lean?`<div class="ozl" style="rotate:${r.lean}deg">${i.html(r.h)}</div>`:i.html(r.h)).join('')}</div></div>`:''}).join('')}<div class="oz-fg"></div></div>`).join('')}
+function ozShelf(items,W,key){const rows=ozRows(),H=Math.round(W*OZ_R),px=(W/OZ_UN).toFixed(3);
+ const oz=ozFlow(items),draw=sc=>`<div class="oz" role="group" aria-label="Emerald sculpture shelf" style="--u:${px}px;width:${W}px;height:${H}px">${sc.map((its,ri)=>{const r=rows[ri];return its.length?`<div class="vr${ri?'':' l'}" style="left:${r.x}%;top:${r.y}%;width:calc(var(--u)*${r.len.toFixed(2)});transform:rotate(${r.ang.toFixed(1)}deg)"><div class="vi" style="${r.end?`right:calc(var(--u)*${r.e})`:`left:calc(var(--u)*${r.o})`}">${r.stair?ozStair(its,r):its.map(i=>r.lean?`<div class="ozl" style="rotate:${r.lean}deg">${i.html(r.h)}</div>`:i.html(r.h)).join('')}</div></div>`:''}).join('')}<div class="oz-fg"></div></div>`;return paged(key,oz.length,k=>draw(oz[k]))}
 function collShelf(name,W){
  const bs=S.books.filter(b=>collOf(b)===name&&!lent(b)).sort((a,b)=>ak(a).localeCompare(ak(b)));if(!bs.length)return '';
  const ps=[];bs.forEach(b=>{const f=allFmts(b);if(f.includes('hardcover'))ps.push({b,kind:'book',hard:true});if(f.includes('paperback'))ps.push({b,kind:'book',hard:false});if(f.includes('audiobook'))ps.push({b,kind:'tape'});if(f.includes('ebook'))ps.push({b,kind:'phone'})});
  if(!ps.length)return '';
- const nc0=bs.reduce((a,b)=>a+copies(b).length,0);if(isOz(name))return `<section aria-label="${esc(name)} collection shelf"><h2 class="coll-h">${esc(name)}</h2><p class="note coll-n">${bs.length} ${bs.length===1?'book':'books'}, ${nc0} ${nc0===1?'copy':'copies'}. One spine for each book in each format you own.</p><div class="bcw">${ozShelf(mk(ps),W)}</div></section>`;
- const fb=flow(mk(ps),BIG,id=>CUB[id%NC][4]-.15),units=Math.max(1,Math.ceil((fb.last+1)/BIG.length)),H=Math.round(W*CASE_R),px=(W/24).toFixed(3);let cases='';
- for(let u=0;u<units;u++){let cbs='';CUB.forEach((c,idx)=>{const items=fb.res.get(u*NC+idx)||[];cbs+=`<div class="cb" style="left:${c[0]}%;width:${c[1]}%;top:${c[2]}%;height:${c[3]}%">${items.map(i=>i.html(c[5])).join('')}</div>`});cases+=`<div class="bc" style="--u:${px}px;width:${W}px;height:${H}px">${cbs}</div>`}
+ const nc0=bs.reduce((a,b)=>a+copies(b).length,0);if(isOz(name))return `<section aria-label="${esc(name)} collection shelf"><h2 class="coll-h">${esc(name)}</h2><p class="note coll-n">${bs.length} ${bs.length===1?'book':'books'}, ${nc0} ${nc0===1?'copy':'copies'}. One spine for each book in each format you own.</p><div class="bcw">${ozShelf(mk(ps),W,'c:'+name)}</div></section>`;
+ const fb=flow(mk(ps),BIG,id=>CUB[id%NC][4]-.15),units=Math.max(1,Math.ceil((fb.last+1)/BIG.length)),H=Math.round(W*CASE_R),px=(W/24).toFixed(3),oneCase=u=>{let cbs='';CUB.forEach((c,idx)=>{const items=fb.res.get(u*NC+idx)||[];cbs+=`<div class="cb" style="left:${c[0]}%;width:${c[1]}%;top:${c[2]}%;height:${c[3]}%">${items.map(i=>i.html(c[5])).join('')}</div>`});return `<div class="bc" style="--u:${px}px;width:${W}px;height:${H}px">${cbs}</div>`},cases=paged('c:'+name,units,oneCase);
  const nc=bs.reduce((a,b)=>a+copies(b).length,0);
  return `<section aria-label="${esc(name)} collection shelf"><h2 class="coll-h">${esc(name)}</h2><p class="note coll-n">${bs.length} ${bs.length===1?'book':'books'}, ${nc} ${nc===1?'copy':'copies'}. One spine for each book in each format you own.</p><div class="bcw">${cases}</div></section>`}
 /* ---------- Neocities page: a read-only snapshot of the bookshelf ---------- */
@@ -1738,28 +1725,29 @@ function vShelf(){
  const [bg,sm,cm]=streams(),fb=flow(bg,BIG),{aw,W,SW,CW,TW}=shelfSizes(sm.length>0);SUN_=STAND_U;const stands=flowStand(sm),rows=standRows();
  const maxcb=Math.max(0,...S.trinkets.map(t=>t.cb||0)),units=Math.max(1,Math.ceil((fb.last+1)/BIG.length),Math.floor(maxcb/NC)+1);
  const H=Math.round(W*CASE_R),px=(W/24).toFixed(3),SH=Math.round(SW*STAND_R),su=(SW/SUN_).toFixed(3);
- let cases='';
- for(let u=0;u<units;u++){let cbs='';
+ const oneCase=u=>{let cbs='';
   CUB.forEach((c,idx)=>{const id=u*NC+idx,items=fb.res.get(id)||[],fr=frAt(id),
    L=fr.filter(t=>t.side==='L').map(frame),R=fr.filter(t=>t.side==='R').map(frame),M=fr.filter(t=>t.side!=='L'&&t.side!=='R').map(frame),
    hh=items.map(i=>i.html(c[5])),tot=items.reduce((a,i)=>a+i.w,0);
    let acc=0,sp=items.length;for(let i=0;i<items.length;i++){if(acc>=tot/2){sp=i;break}acc+=items[i].w}
    cbs+=`<div class="cb" style="left:${c[0]}%;width:${c[1]}%;top:${c[2]}%;height:${c[3]}%">${[...L,...hh.slice(0,sp),...M,...hh.slice(sp),...R].join('')}</div>`});
-  cases+=`<div class="bc" style="--u:${px}px;width:${W}px;height:${H}px">${cbs}</div>`}
- const APW=Math.max(260,Math.min(aw-4,1140)),nRk=Math.ceil(cm.length/MG_N),RW=nRk>1?Math.floor((APW-12)/2):Math.round(Math.min(560,APW)),rkHtml=Array.from({length:nRk},(_,k)=>rackHtml(cm.slice(k*MG_N,(k+1)*MG_N),RW,k)).join('');
+  return `<div class="bc" style="--u:${px}px;width:${W}px;height:${H}px">${cbs}</div>`};
+ const APW=Math.max(260,Math.min(aw-4,1140)),nRk=Math.ceil(cm.length/MG_N),RW=Math.round(Math.min(560,APW));
  const byG=(a,b)=>ak(a).localeCompare(ak(b)),auds=S.books.filter(b=>!collOf(b)&&!lent(b)&&allFmts(b).includes('audiobook')).sort(byG),ebs=S.books.filter(b=>!collOf(b)&&!lent(b)&&allFmts(b).includes('ebook'));
+ const pw_=auds.length&&ebs.length&&APW>=600?Math.floor((Math.min(APW,1000)-20)*.58):Math.min(CW,APW-8),pad=APW>=600&&(units>1||nRk>1||ebs.length>TV_N||ctPages(auds.length,pw_)>1),
+  cases=paged('books',units,oneCase,pad),rkHtml=nRk?paged('comics',nRk,k=>rackHtml(cm.slice(k*MG_N,(k+1)*MG_N),RW,k),pad):'';
  const stHtml=stands.map(st=>`<div class="vs" role="group" aria-label="Audiobooks and ebooks" style="--u:${su}px;width:${SW}px;height:${SH}px">${st.map((items,ri)=>{const r=rows[ri];if(r.stack)return stackHtml(items,ri);return items.length?`<div class="vr" style="left:${r.x}%;top:${r.y}%;width:calc(var(--u)*${r.len.toFixed(2)});transform:rotate(${r.ang.toFixed(1)}deg)"><div class="vi" style="${r.end?`right:calc(var(--u)*${r.e});flex-direction:row-reverse`:`left:calc(var(--u)*${r.o})`}${r.flat&&!r.stack?';transform:translateY(50%)':''}">${r.stack?`<div class="sk" style="margin-left:calc(var(--u)*${((r.len-4.8)/2).toFixed(2)})">${items.slice(0,4).map(i=>i.html(11,true)).join('')}${items.length>4?`<div class="sk2">${items.slice(4).map(i=>i.html(11,true)).join('')}</div>`:''}</div>`:items.map(i=>i.html(11,r.flat)).join('')}</div></div>`:''}).join('')}<div class="vs-fg"></div></div>`).join('');
  $('#app').innerHTML=`<div class="bar"><label class="pri" style="flex:1 1 140px;text-align:center;cursor:pointer;border-radius:999px;padding:6px 14px;background:var(--accent);color:var(--on);font-size:15px">Add a picture frame<input id="tfile" type="file" accept="image/*" class="hide"></label></div>
- <div class="bcw">${cases}${audEbHtml(auds,ebs,APW,CW,TW)}${nRk>1?`<div class="pair">${rkHtml}</div>`:rkHtml}</div>${colls().map(c=>collShelf(c,W)).join('')}
- <p class="note">Print books fill the bookcase in alphabetical order. Comics go on the magazine rack, audiobooks on the cassette rack and ebooks on the TV. A yellow ribbon marks what you're reading now. Tap a picture frame to move it. Collections get their own shelf below, with one spine per format; Wizard of Oz books go on the emerald sculpture.</p>`;
- $('#tfile').onchange=addTrinket;fitTitles();ctPromote()
+ <div class="bcw">${cases}${audEbHtml(auds,ebs,APW,CW,TW,pad)}${rkHtml}</div>${colls().map(c=>collShelf(c,W)).join('')}
+ <p class="note">Print books fill the bookcase in alphabetical order. Comics go on the magazine rack, audiobooks on the cassette rack and ebooks on the TV. When a shelf is full, the arrows under it turn to the next one. A yellow ribbon marks what you're reading now. Tap a picture frame to move it. Collections get their own shelf below, with one spine per format; Wizard of Oz books go on the emerald sculpture.</p>`;
+ $('#tfile').onchange=addTrinket;fitTitles()
 }
 function txOver(s){try{const r=document.createRange();r.selectNodeContents(s);return r.getBoundingClientRect().width>s.getBoundingClientRect().width+.3}catch(e){return s.scrollWidth>s.clientWidth}}
-function fitTitles(){document.querySelectorAll('.ct .cx span').forEach(s=>{let fs=parseFloat(getComputedStyle(s).fontSize);const min=Math.max(8,fs*.68);while(txOver(s)&&fs>min){fs-=.5;s.style.fontSize=fs+'px'}});document.querySelectorAll('.vs .p2 span, .vs .cs .lb2 span, .rk .ck-t').forEach(s=>{let fs=parseFloat(getComputedStyle(s).fontSize),n=0;while((s.scrollHeight>s.clientHeight+1||s.scrollWidth>s.clientWidth+1)&&fs>4.5&&n<30){fs-=.5;s.style.fontSize=fs+'px';n++}})}
+function fitTitles(){document.querySelectorAll('.ct .cx:not(.cx-p) span').forEach(s=>{let fs=12;const over=()=>s.scrollHeight>s.clientHeight+1||s.scrollWidth>s.clientWidth;while(over()&&fs>8.5){fs-=.5;s.style.fontSize=fs+'px'}if(over()){s.style.webkitLineClamp=3;s.style.fontSize='8px';s.style.lineHeight=1.05}});document.querySelectorAll('.vs .p2 span, .vs .cs .lb2 span, .rk .ck-t').forEach(s=>{let fs=parseFloat(getComputedStyle(s).fontSize),n=0;while((s.scrollHeight>s.clientHeight+1||s.scrollWidth>s.clientWidth+1)&&fs>4.5&&n<30){fs-=.5;s.style.fontSize=fs+'px';n++}})}
 function trAct(a){
  const t=S.trinkets.find(x=>x.id===trId);if(!t)return;
  const [bg]=streams(),fb=flow(bg,BIG),top=Math.max(1,Math.ceil((fb.last+1)/BIG.length))*NC-1;
- if(a==='up')t.cb=Math.max(0,(t.cb||0)-1);if(a==='down')t.cb=Math.min(top,(t.cb||0)+1);
+ if(a==='up')t.cb=Math.max(0,(t.cb||0)-1);if(a==='down')t.cb=Math.min(top,(t.cb||0)+1);if(a==='up'||a==='down')SHP.books=Math.floor(t.cb/NC);
  if(a==='big')t.in=Math.min(8,fh(t)+.5);if(a==='small')t.in=Math.max(2,fh(t)-.5);
  if(a==='L'||a==='M'||a==='R')t.side=a;
  if(a==='del'){S.trinkets=S.trinkets.filter(x=>x!==t);$('#td').close()}
@@ -1785,6 +1773,7 @@ document.addEventListener('click',e=>{
  if(x=g('[data-gsall]')){GSALL=!GSALL;vLib();return}
  
  if(x=g('[data-tab]')){view=x.dataset.tab;render();return}
+ if(x=g('[data-pg]')){pgTurn(x.dataset.pg,+x.dataset.pd);return}
  if(x=g('[data-mode]')){mode=x.dataset.mode;vShelf();return}
  if(x=g('[data-ta]')){trAct(x.dataset.ta);return}
  if(x=g('[data-tr]')){trId=x.dataset.tr;$('#t_img').src=ref(S.trinkets.find(t=>t.id===trId).src);$('#td').showModal();return}
