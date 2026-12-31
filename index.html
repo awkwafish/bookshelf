@@ -371,9 +371,11 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 <div class="chk"><label><input type="checkbox" id="f_usesp">Show the spine photo on the shelf</label><button data-act="rmcov">Remove cover</button><button data-act="rmsp">Remove spine</button></div><span id="f_imgs" class="note" style="margin:0"></span>
 <div><label>Formats</label><div class="chk" id="f_fmts">
 <label><input type="checkbox" value="hardcover">Hardcover</label><label><input type="checkbox" value="paperback">Paperback</label><label><input type="checkbox" value="ebook">Ebook</label><label><input type="checkbox" value="audiobook">Audiobook</label></div></div>
-<div class="row"><label>Own or borrowed<select id="f_own"><option value="own">I own it</option><option value="borrowed">Borrowed</option></select></label>
-<label id="r_from">Borrowed from (library, person)<input id="f_from"></label></div>
-<p class="note hide" id="f_bnote" style="margin:0">Borrowed books show under Borrowed books in the Library, not on your shelves. Set the reading status as usual: they count in your reading stats once you mark them read.</p>
+<div class="row hide" data-src="hardcover"><label>Hardcover copy<select id="f_o_hardcover"><option value="own">I own it</option><option value="borrowed">Borrowed</option></select></label><label id="r_b_hardcover">Borrowed from<input id="f_b_hardcover" placeholder="Library or person"></label></div>
+<div class="row hide" data-src="paperback"><label>Paperback copy<select id="f_o_paperback"><option value="own">I own it</option><option value="borrowed">Borrowed</option></select></label><label id="r_b_paperback">Borrowed from<input id="f_b_paperback" placeholder="Library or person"></label></div>
+<div class="row hide" data-src="ebook"><label>Ebook copy<select id="f_o_ebook"><option value="own">I own it</option><option value="borrowed">Borrowed</option></select></label><label id="r_b_ebook">Borrowed from<input id="f_b_ebook" placeholder="Library or person"></label></div>
+<div class="row hide" data-src="audiobook"><label>Audiobook copy<select id="f_o_audiobook"><option value="own">I own it</option><option value="borrowed">Borrowed</option></select></label><label id="r_b_audiobook">Borrowed from<input id="f_b_audiobook" placeholder="Library or person"></label></div>
+<p class="note hide" id="f_bnote" style="margin:0">Borrowed copies stay off your shelves and show under Borrowed books in the Library. Formats you own still go on your shelves. The book counts once in your reading stats when you mark it read.</p>
 <div class="row"><label id="r_pages">Page count<input id="f_pages" type="number" min="0"></label>
 <label id="r_len">Audio length (hours)<input id="f_h" type="number" min="0"></label><label id="r_len2">minutes<input id="f_m" type="number" min="0" max="59"></label></div>
 <div class="row"><label>Reading status<select id="f_status"><option value="backlog">To read</option><option value="reading">Reading now</option><option value="read">Read</option></select></label>
@@ -390,6 +392,7 @@ body.has-apb main{padding-bottom:110px}body.has-apb #toast{bottom:calc(84px + en
 <div class="row"><label>Illustrator<input id="e_ill" list="il"></label><label>Condition<select id="e_cond"><option value="">Not set</option><option>Fine</option><option>Very good</option><option>Good</option><option>Fair</option><option>Worn</option></select></label></div>
 <div class="row"><label>Where acquired<input id="e_src" placeholder="Shop, gift, book sale"></label><label>Date acquired<input id="e_acq" type="date"></label></div>
 <label>Cover photo<input id="e_cov" type="file" accept="image/*"></label><span id="e_img" class="note" style="margin:0"></span>
+<div class="row"><label>Own or borrowed<select id="e_own"><option value="own">I own it</option><option value="borrowed">Borrowed</option></select></label><label id="r_efrom">Borrowed from<input id="e_from" placeholder="Library or person"></label></div>
 <div class="chk"><label><input type="checkbox" id="e_signed">Signed copy</label></div>
 <label>Notes<textarea id="e_notes" rows="2" placeholder="First printing, slipcase, inscription…"></textarea></label>
 <div class="row"><button class="pri" data-act="edsave">Save edition</button><button data-act="close">Cancel</button><span class="sp"></span><button class="danger hide" id="e_del" data-act="eddel">Delete edition</button></div></div></dialog>
@@ -470,7 +473,20 @@ const col=b=>gcol((b.genres&&b.genres[0])||'Unsorted');
 const inSet=b=>!!b.series&&S.books.filter(x=>x.series===b.series).length>1;
 const ak=b=>(inSet(b)?b.series:b.title).trim().toLowerCase().replace(/^(the|an|a)\s+/,'')+'|'+String(b.sno||0).padStart(4,'0')+'|'+b.title.toLowerCase();
 const mainG=b=>b.genres[0]||'Unsorted';
+/* Ownership is per format. b.bor maps each borrowed main format to who it came from; each extra edition has its own bor/from.
+   b.own is 'borrowed' only when every copy is borrowed. Books saved before this have no b.bor, so b.own covers all their copies. */
 const lent=b=>b.own==='borrowed';
+const isBor=(b,f)=>b.bor?f in b.bor:b.own==='borrowed',borFrom=(b,f)=>b.bor?b.bor[f]||'':b.own==='borrowed'?b.from||'':'';
+const edBor=(b,e)=>e.bor===undefined?!b.bor&&b.own==='borrowed':!!e.bor,edFrom=(b,e)=>!edBor(b,e)?'':e.bor===undefined?b.from||'':e.from||'';
+const ownFmts=b=>[...new Set([...(b.formats||[]).filter(f=>!isBor(b,f)),...(b.eds||[]).filter(e=>!edBor(b,e)).map(e=>e.fmt)])];
+const borN=b=>(b.formats||[]).filter(f=>isBor(b,f)).length+(b.eds||[]).filter(e=>edBor(b,e)).length,anyBor=b=>lent(b)||borN(b)>0;
+function ownSync(b){const m={};(b.formats||[]).forEach(f=>{if(isBor(b,f))m[f]=borFrom(b,f)});
+ (b.eds||[]).map(e=>[e,edBor(b,e),edFrom(b,e)]).forEach(([e,x,f])=>{e.bor=x;e.from=f});b.bor=m;
+ const n=(b.formats||[]).length+(b.eds||[]).length;if(n){b.own=borN(b)===n?'borrowed':'own';b.from=Object.values(m).find(Boolean)||((b.eds||[]).find(e=>e.bor&&e.from)||{}).from||''}return b}
+function srcTxt(b){const rs=edRows(b).filter(c=>c.fmts.length),nm=c=>FMN2[c.fmts[0]]||c.fmts[0],bo=c=>'borrowed'+(c.from?' from '+c.from:'');
+ if(!rs.length)return 'No format · '+(lent(b)?'Borrowed'+(b.from?' from '+b.from:''):'Owned');
+ if(new Set(rs.map(c=>c.bor?bo(c):'')).size===1)return allFmts(b).map(f=>FMN2[f]||f).join(', ')+' · '+(rs[0].bor?cap(bo(rs[0])):'Owned');
+ return[...new Set(rs.map(c=>nm(c)+' ('+(c.bor?bo(c):'owned')+')'))].join(', ')}
 const phys=b=>{const f=allFmts(b);return f.includes('hardcover')||f.includes('paperback')};
 const ST={backlog:'To read',reading:'Reading now',read:'Read'};
 const B=o=>Object.assign({id:uid(),genres:[],formats:['paperback'],own:'own',from:'',pages:0,mins:0,status:'backlog',year:'',summary:'',page:0,min:0,sample:true},o);
@@ -631,12 +647,12 @@ function vLib(){
  $('#q').oninput=e=>{filt.q=e.target.value;list()};$('#fs').onchange=e=>{filt.s=e.target.value;list()};$('#ff').onchange=e=>{filt.f=e.target.value;list()};if($('#fc'))$('#fc').onchange=e=>{filt.c=e.target.value;vLib()};$('#ls').onchange=e=>{LSORT=e.target.value;try{localStorage.setItem('bs-ls',LSORT)}catch(x){}list()};list()
 }
 /* ---------- Bookshelf ---------- */
-function pieces(b){const p=[];if(phys(b))p.push({b,kind:isComic(b)?'comic':'book',hard:allFmts(b).includes('hardcover')});if(allFmts(b).includes('audiobook'))p.push({b,kind:'tape'});if(allFmts(b).includes('ebook'))p.push({b,kind:'phone'});return p}
+function pieces(b){const p=[],f=ownFmts(b);if(f.includes('hardcover')||f.includes('paperback'))p.push({b,kind:isComic(b)?'comic':'book',hard:f.includes('hardcover')});if(f.includes('audiobook'))p.push({b,kind:'tape'});if(f.includes('ebook'))p.push({b,kind:'phone'});return p}
 /* ---------- Book form ---------- */
 const F=id=>$('#f_'+id);
 function syncForm(){gpRender();
  const fm=[...document.querySelectorAll('#f_fmts input:checked')].map(i=>i.value);
- const bor=F('own').value==='borrowed';$('#r_from').classList.toggle('hide',!bor);F('status').disabled=false;$('#f_bnote').classList.toggle('hide',!bor);
+ let bor=false;document.querySelectorAll('[data-src]').forEach(r=>{const f=r.dataset.src,on=fm.includes(f),bw=on&&F('o_'+f).value==='borrowed';r.classList.toggle('hide',!on);$('#r_b_'+f).classList.toggle('hide',!bw);if(bw)bor=true});F('status').disabled=false;$('#f_bnote').classList.toggle('hide',!bor);
  $('#r_pages').classList.toggle('hide',!fm.some(x=>x!=='audiobook'));
  $('#r_len').classList.toggle('hide',!fm.includes('audiobook'));$('#r_alink').classList.toggle('hide',!fm.includes('audiobook'));$('#r_elink').classList.toggle('hide',!fm.includes('ebook'));$('#r_len2').classList.toggle('hide',!fm.includes('audiobook'));
  const st=F('status').value;$('#r_year').classList.toggle('hide',st!=='read');$('#r_fin').classList.toggle('hide',st!=='read');$('#r_mon').classList.toggle('hide',st!=='read');$('#r_prog').classList.toggle('hide',st!=='reading');asEdSync()
@@ -851,7 +867,7 @@ const azCmp=(a,b)=>cmpS(art(a.title),art(b.title))||cmpS(art(a.author),art(b.aut
 const serCmp=(a,b)=>cmpS(art(a.series),art(b.series))||(+a.sno||0)-(+b.sno||0)||azCmp(a,b);try{LV=localStorage.getItem('bs-lv')==='list'?'list':'covers'}catch(e){}
 const FMN={hardcover:'Hardcover',paperback:'Paperback',ebook:'Ebook',audiobook:'Audiobook'};
 function listRow(b){const cv=RFS(b.cover),ser=b.series?esc(b.series)+(b.sno?' #'+esc(String(b.sno)):''):'';
- const sub=[allFmts(b).map(f=>FMN[f]||f).join(', '),edTag(b),b.status==='read'&&b.fin?'Finished '+fmDay(b.fin):'',b.status==='reading'&&prog(b)?String(prog(b)).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim():''].filter(Boolean).join(' · ');
+ const sub=[anyBor(b)?srcTxt(b):allFmts(b).map(f=>FMN[f]||f).join(', '),edTag(b),b.status==='read'&&b.fin?'Finished '+fmDay(b.fin):'',b.status==='reading'&&prog(b)?String(prog(b)).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim():''].filter(Boolean).join(' · ');
  return `<li><button class="rb" data-det="${b.id}" aria-label="${esc(b.title)}, ${esc(ST[b.status]||'')}, show details"><span class="rb-c" style="background:${cv?`url('${esc(cv)}') center/cover`:col(b)}"></span><span class="rb-t"><b>${esc(b.title)}</b><span>${esc(b.author||'')}${ser?' · '+ser:''}</span>${sub?`<i>${esc(sub)}</i>`:''}</span><span class="pill ${b.status}">${esc(ST[b.status]||'')}</span></button></li>`}
 function list(){
  const q=filt.q.toLowerCase();
@@ -859,17 +875,17 @@ function list(){
  const srch=b=>[b.title,b.author,b.genres.join(' '),b.series,b.coll,...copies(b).map(c=>[c.pub,c.ill,c.notes,c.src].join(' '))].join(' ').toLowerCase();
  const r=S.books.filter(b=>(!filt.c||collOf(b)===filt.c)&&(filt.s==='all'||b.status===filt.s)&&(filt.f==='all'||allFmts(b).includes(filt.f))&&(!q||srch(b).includes(q)));
  const ser=r.filter(b=>!lent(b)&&(b.series||'').trim()).sort(serCmp),solo=r.filter(b=>!lent(b)&&!(b.series||'').trim()).sort(azCmp);
- const bw=r.filter(lent).sort(azCmp);{const keep=r.filter(b=>!lent(b));r.length=0;r.push(...keep)}
+ const bw=r.filter(anyBor).sort(azCmp),bwMix=bw.some(b=>!lent(b));{const keep=r.filter(b=>!lent(b));r.length=0;r.push(...keep)}
  const SM=filt.c?'series':LSORT;
  if(SM==='series'){r.length=0;r.push(...ser,...solo)}else r.sort(azCmp);
  const grpOf=b=>SM!=='series'?'':((b.series||'').trim()||'\u0000solo'),grpName=g=>g==='\u0000solo'?(filt.c?'Related books':'Not in a series'):g;
  const withHeads=(row,head)=>{let last=null,o='';r.forEach(b=>{const g=grpOf(b);if(SM==='series'&&art(g)!==art(last)&&(ser.length||g!=='\u0000solo')){const n=r.filter(x=>art(grpOf(x))===art(g)).length;o+=head(esc(grpName(g))+(g==='\u0000solo'?'':` · ${n} ${n===1?'book':'books'}`));last=g}o+=row(b)});return o};
  const lc=$('#lcount'),ncp=r.reduce((a,b)=>a+edN(b),0);if(lc)lc.textContent=r.length+(r.length===1?' book':' books')+(ncp>r.length?` · ${ncp} editions`:'')+(bw.length?` · ${bw.length} borrowed`:'');
- const bwH=bw.length?`<section class="bw" aria-label="Borrowed books"><h2 class="coll-h">Borrowed books</h2><p class="note coll-n">${bw.length} ${bw.length===1?'book':'books'} you’ve borrowed. ${bw.length===1?'It isn’t':'They aren’t'} on your shelves. Borrowed books count in your reading stats once you mark them read.</p><ul class="lv">${bw.map(listRow).join('')}</ul></section>`:'';
- const none=bw.length?'':'<div class="empty">No books match. Use “Add book” to start your list.</div>';
+ const bwH=bw.length?`<section class="bw" aria-label="Borrowed books"><h2 class="coll-h">Borrowed books</h2><p class="note coll-n">${bw.length} ${bw.length===1?'book':'books'} you’ve borrowed. Borrowed copies aren’t on your shelves.${bwMix?' Books you also own in another format are listed with your own books too.':''} They count in your reading stats once you mark them read.</p><ul class="lv">${bw.map(listRow).join('')}</ul></section>`:'';
+ const none=bw.some(lent)?'':'<div class="empty">No books match. Use “Add book” to start your list.</div>';
  const dupH=filt.q||filt.c?'':dupBanner();
  if(LV==='list'){$('#list').innerHTML=dupH+(r.length?`<ul class="lv">${withHeads(b=>listRow(b)+(filt.c?edRows(b).map(c=>`<li class="lv-e">${esc(cpLine(c))}</li>`).join(''):''),h=>`<li class="lv-g" role="presentation">${h}</li>`)}</ul>`:none)+bwH;return}
- $('#list').innerHTML=dupH+(r.length?withHeads(b=>{const cv=RFS(b.cover);return `<div class="bt"><button class="bt-c" data-det="${b.id}" aria-label="${esc(b.title)}, show details">${cv?`<img src="${esc(cv)}" alt="" loading="lazy">`:`<span class="bt-f" style="background:${col(b)}"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></span>`}</button>${edN(b)>1?`<span class="cpy">${esc(edTag(b))}</span>`:''}</div>`},h=>`<div class="lv-g">${h}</div>`)+(bw.length?`<div class="bw-g">${bwH}</div>`:''):(none+bwH))
+ $('#list').innerHTML=dupH+(r.length?withHeads(b=>{const cv=RFS(b.cover);return `<div class="bt"><button class="bt-c" data-det="${b.id}" aria-label="${esc(b.title)}, show details">${cv?`<img src="${esc(cv)}" alt="" loading="lazy">`:`<span class="bt-f" style="background:${col(b)}"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></span>`}</button>${edN(b)>1?`<span class="cpy">${esc(edTag(b)+(borN(b)?' · '+borN(b)+' borrowed':''))}</span>`:''}</div>`},h=>`<div class="lv-g">${h}</div>`)+(bw.length?`<div class="bw-g">${bwH}</div>`:''):(none+bwH))
 }
 function cleanUrl(v){v=String(v||'').trim();if(!v)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}}
 function linkName(url,kind){let h='';try{h=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
@@ -882,14 +898,15 @@ const colls=()=>[...new Set(S.books.filter(b=>!lent(b)).map(collOf).filter(Boole
 function allFmts(b){return[...new Set([...(b.formats||[]),...(b.eds||[]).map(e=>e.fmt)])]}
 const FMN2={hardcover:'Hardcover',paperback:'Paperback',ebook:'Ebook',audiobook:'Audiobook'};
 function copies(b){const m=Object.assign({},b.ed||{},{main:true,fmts:b.formats||[],cover:b.cover,isbn:b.isbn});return[m,...(b.eds||[]).map(e=>Object.assign({},e,{fmts:[e.fmt]}))]}
-const cpLine=c=>[(c.fmts.map(f=>FMN2[f]||f).join(' + ')||'Format not set')+(c.signed?' (signed)':''),c.pub,c.yr,c.ill?'illus. '+c.ill:'',c.cond].filter(Boolean).join(' · ');
-const cpMore=c=>[c.src?'From '+c.src:'',c.acq?'acquired '+fmDay(c.acq):'',c.isbn?'ISBN '+c.isbn:'',c.notes||''].filter(Boolean).join(' · ');
+const cpLine=c=>[(c.fmts.map(f=>FMN2[f]||f).join(' + ')||'Format not set')+(c.signed?' (signed)':'')+(c.bor?' (borrowed)':''),c.pub,c.yr,c.ill?'illus. '+c.ill:'',c.cond].filter(Boolean).join(' · ');
+const cpMore=c=>[c.bor?'Borrowed'+(c.from?' from '+c.from:''):'',c.src?'From '+c.src:'',c.acq?'acquired '+fmDay(c.acq):'',c.isbn?'ISBN '+c.isbn:'',c.notes||''].filter(Boolean).join(' · ');
 const hasEd=b=>!!collOf(b)||(b.eds||[]).length>0||(b.formats||[]).length>1||Object.values(b.ed||{}).some(Boolean);
 /* one row per edition: a main entry with several formats counts each format as its own edition */
-function edRows(b){const out=[];copies(b).forEach(c=>{if(c.main&&c.fmts.length>1)c.fmts.forEach((f,i)=>out.push(i?{main:true,fmts:[f],cover:c.cover}:Object.assign({},c,{fmts:[f]})));else out.push(c)});return out}
+function edRows(b){const out=[];copies(b).forEach(c=>{if(c.main&&c.fmts.length>1)c.fmts.forEach((f,i)=>out.push(i?{main:true,fmts:[f],cover:c.cover}:Object.assign({},c,{fmts:[f]})));else out.push(c)});
+ return out.map(c=>{const f=c.fmts[0],x=c.main?(f?isBor(b,f):lent(b)):edBor(b,c);return Object.assign({},c,{bor:x,from:!x?'':c.main?(f?borFrom(b,f):b.from||''):edFrom(b,c)})})}
 const edN=b=>edRows(b).length,sgN=b=>edRows(b).filter(c=>c.signed).length;
 const edTag=b=>{const n=edN(b),g=sgN(b);return n>1?n+' editions'+(g?' · '+g+' signed':''):''};
-function edBlock(b){const cmb=lent(b)?'':`<button class="eb" data-act="cmbopen">Combine with another entry</button>`;
+function edBlock(b){const cmb=`<button class="eb" data-act="cmbopen">Combine with another entry</button>`;
  if(!hasEd(b))return `<div class="eds" style="border:0;padding-top:0"><button class="eb" data-act="edadd">Add another edition</button> ${cmb}</div>`;
  const cs=edRows(b);
  return `<div class="eds"><h3>${cs.length} ${cs.length===1?'edition':'editions'}${collOf(b)?' · '+esc(collOf(b))+' collection':''}</h3><ul>${cs.map(c=>{const cv=c.cover?RFS(c.cover):'',more=cpMore(c),ln=[c.fmts.map(f=>FMN2[f]||f).join(' + ')||'Format not set',c.pub,c.yr,c.ill?'illus. '+c.ill:'',c.cond].filter(Boolean).join(' · ');
@@ -899,12 +916,12 @@ function edBlock(b){const cmb=lent(b)?'':`<button class="eb" data-act="cmbopen">
 const tnorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\(\[][^\)\]]*[\)\]]/g,' ').split(/:|;| - | — | – /)[0].replace(/&/g,' and ').replace(/[’'`]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|an|a) /,'');
 const anorm=a=>String(a||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]+/g,' ').split(/\s+/).filter(w=>w.length>2);
 const sameAu=(a,b)=>{const x=anorm(a),y=anorm(b);return !x.length||!y.length||x.some(w=>y.includes(w))};
-function findSame(isbn,title,author,skip){isbn=String(isbn||'').replace(/[^0-9Xx]/g,'').toUpperCase();const own=S.books.filter(b=>!lent(b)&&b.id!==skip);
+function findSame(isbn,title,author,skip){isbn=String(isbn||'').replace(/[^0-9Xx]/g,'').toUpperCase();const own=S.books.filter(b=>b.id!==skip).sort((a,b)=>lent(a)-lent(b));
  if(isbn){const h=own.find(b=>b.isbn===isbn||(b.eds||[]).some(e=>e.isbn===isbn));if(h)return h}
  const t=tnorm(title);if(!t)return null;return own.find(b=>tnorm(b.title)===t&&sameAu(author,b.author))||null}
-function addEds(t,s){t.eds=t.eds||[];const fm=s.formats&&s.formats.length?s.formats:['paperback'],e=s.ed||{};
- fm.forEach((f,i)=>t.eds.push(Object.assign({id:uid(),fmt:f,isbn:'',pub:'',yr:'',ill:'',cond:'',src:'',acq:'',notes:'',signed:false,cover:''},i?{}:{isbn:s.isbn||'',pub:e.pub||'',yr:e.yr||'',ill:e.ill||'',cond:e.cond||'',src:e.src||'',acq:e.acq||'',notes:e.notes||'',signed:!!e.signed,cover:s.cover||''})));
- (s.eds||[]).forEach(x=>t.eds.push(Object.assign({},x,{id:uid()})));
+function addEds(t,s){ownSync(t);t.eds=t.eds||[];const fm=s.formats&&s.formats.length?s.formats:['paperback'],e=s.ed||{};
+ fm.forEach((f,i)=>t.eds.push(Object.assign({id:uid(),fmt:f,isbn:'',pub:'',yr:'',ill:'',cond:'',src:'',acq:'',notes:'',signed:false,cover:''},{bor:isBor(s,f),from:borFrom(s,f)},i?{}:{isbn:s.isbn||'',pub:e.pub||'',yr:e.yr||'',ill:e.ill||'',cond:e.cond||'',src:e.src||'',acq:e.acq||'',notes:e.notes||'',signed:!!e.signed,cover:s.cover||''})));
+ (s.eds||[]).forEach(x=>t.eds.push(Object.assign({},x,{id:uid(),bor:edBor(s,x),from:edFrom(s,x)})));ownSync(t);
  if(!t.pages&&s.pages)t.pages=s.pages;if(!t.mins&&s.mins)t.mins=s.mins;if(!t.cover&&s.cover)t.cover=s.cover;if(!t.summary&&s.summary)t.summary=s.summary;
  if(!(t.genres||[]).length&&(s.genres||[]).length)t.genres=s.genres;if(!t.elink&&s.elink)t.elink=s.elink;if(!t.alink&&s.alink)t.alink=s.alink;t.sample=false}
 const RK={backlog:0,reading:1,read:2};
@@ -921,7 +938,7 @@ function dupGroups(){const m=new Map();S.books.filter(b=>!lent(b)).forEach(b=>{c
  const out=[];m.forEach(g=>{const h=g.filter(b=>sameAu(b.author,g[0].author));const key=h.map(b=>b.id).join(',');if(h.length>1&&!dupOk.has(key))out.push(h)});return out}
 function dupBanner(){const gs=dupGroups();if(!gs.length)return '';const fl=b=>(allFmts(b).map(f=>FMN2[f]||f).join(' + ')||'no format')+(sgN(b)?', signed':'');
  return `<div class="dupb" role="region" aria-label="Books entered more than once"><h3>${gs.length===1?'One book is':gs.length+' books are'} in your library more than once</h3><p>Combine them to keep one entry that lists each edition.</p><ul>${gs.map(g=>{const k=g.map(b=>b.id).join(',');return `<li><span><b>${esc(g[0].title)}</b> · ${g.length} entries (${esc(g.map(fl).join('; '))})</span><button class="pri" data-dupc="${k}">Combine</button><button data-dupk="${k}">Keep separate</button></li>`}).join('')}</ul></div>`}
-function cmbOpen(){const b=S.books.find(x=>x.id===detId);if(!b)return;const t=tnorm(b.title),o=S.books.filter(x=>x.id!==b.id&&!lent(x)).sort(azCmp),sm=o.filter(x=>tnorm(x.title)===t),rest=o.filter(x=>tnorm(x.title)!==t);
+function cmbOpen(){const b=S.books.find(x=>x.id===detId);if(!b)return;const t=tnorm(b.title),o=S.books.filter(x=>x.id!==b.id).sort(azCmp),sm=o.filter(x=>tnorm(x.title)===t),rest=o.filter(x=>tnorm(x.title)!==t);
  const op=x=>`<option value="${x.id}">${esc(x.title)}${x.author?' · '+esc(x.author):''} (${esc(allFmts(x).map(f=>FMN2[f]||f).join(' + ')||'no format')})</option>`;
  if(!o.length)return toast('There’s no other book to combine with.');
  $('#cmb_for').textContent='Moving “'+b.title+'” into another entry as an edition.';$('#cmb_sel').innerHTML=(sm.length?`<optgroup label="Same title">${sm.map(op).join('')}</optgroup>`:'')+`<optgroup label="${sm.length?'Other books':'All books'}">${rest.map(op).join('')}</optgroup>`;
@@ -930,7 +947,7 @@ function cmbGo(){const s=S.books.find(x=>x.id===detId),t=S.books.find(x=>x.id===
 /* Add book form: offer to add a matching book as another edition */
 let asEdId='',asEdForce=null;
 function asEdSync(){const box=$('#r_asEd');if(!box)return;
- if(editId||F('own').value==='borrowed'){box.classList.add('hide');asEdId='';return}
+ if(editId){box.classList.add('hide');asEdId='';return}
  const m=asEdForce!==null?(asEdForce?S.books.find(b=>b.id===asEdForce):null):findSame(F('isbn')?F('isbn').value:'',F('title').value,F('author').value);
  const id=m?m.id:'';if(id!==asEdId){asEdId=id;$('#f_asEd').checked=true}
  box.classList.toggle('hide',!m);if(m&&$('#f_edx'))$('#f_edx').open=true;if(m)$('#f_asEdT').textContent='“'+m.title+'”'+(m.author?' by '+m.author:'')+' ('+(allFmts(m).map(f=>FMN2[f]||f).join(' + ')||'no format')+')'}
@@ -946,20 +963,22 @@ let edId=null,edPend='';
 function edImg(){const c=edPend?RFS(edPend):'';$('#e_img').innerHTML=c?`<img src="${esc(c)}" alt="Edition cover" style="height:60px;border-radius:3px;vertical-align:middle;margin-right:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)">Cover added. <button data-act="edrmcov">Remove</button>`:'No cover photo.'}
 function openEd(eid){const b=S.books.find(x=>x.id===detId);if(!b)return;const e=(b.eds||[]).find(x=>x.id===eid)||{fmt:(b.formats||[]).find(f=>f==='hardcover'||f==='paperback')||'hardcover'};
  edId=eid||null;edPend=e.cover||'';$('#ed_t').textContent=eid?'Edit edition':'Add an edition';$('#ed_for').textContent=b.title+(b.author?' by '+b.author:'');
- $('#e_fmt').value=e.fmt||'hardcover';['isbn','pub','yr','ill','cond','src','acq','notes'].forEach(k=>$('#e_'+k).value=e[k]||'');$('#e_signed').checked=!!e.signed;$('#e_cov').value='';edImg();
+ $('#e_fmt').value=e.fmt||'hardcover';['isbn','pub','yr','ill','cond','src','acq','notes'].forEach(k=>$('#e_'+k).value=e[k]||'');$('#e_signed').checked=!!e.signed;$('#e_own').value=eid&&edBor(b,e)?'borrowed':'own';$('#e_from').value=eid?edFrom(b,e):'';edOwn();$('#e_cov').value='';edImg();
  const d=$('#e_del');d.classList.toggle('hide',!eid);delete d.dataset.armed;d.textContent='Delete edition';collLists();$('#edd').showModal()}
-function edSave(){const b=S.books.find(x=>x.id===detId);if(!b)return;b.eds=b.eds||[];
- const o={fmt:$('#e_fmt').value,isbn:$('#e_isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase(),pub:$('#e_pub').value.trim(),yr:+$('#e_yr').value||'',ill:$('#e_ill').value.trim(),cond:$('#e_cond').value,src:$('#e_src').value.trim(),acq:$('#e_acq').value,notes:$('#e_notes').value.trim(),signed:$('#e_signed').checked,cover:edPend};
+function edOwn(){$('#r_efrom').classList.toggle('hide',$('#e_own').value!=='borrowed')}
+document.addEventListener('change',e=>{if(e.target.id==='e_own')edOwn();if(/^f_o_/.test(e.target.id))syncForm()});
+function edSave(){const b=S.books.find(x=>x.id===detId);if(!b)return;ownSync(b);b.eds=b.eds||[];
+ const o={fmt:$('#e_fmt').value,isbn:$('#e_isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase(),pub:$('#e_pub').value.trim(),yr:+$('#e_yr').value||'',ill:$('#e_ill').value.trim(),cond:$('#e_cond').value,src:$('#e_src').value.trim(),acq:$('#e_acq').value,notes:$('#e_notes').value.trim(),signed:$('#e_signed').checked,cover:edPend,bor:$('#e_own').value==='borrowed',from:$('#e_own').value==='borrowed'?$('#e_from').value.trim():''};
  const ex=edId&&b.eds.find(x=>x.id===edId);if(ex)Object.assign(ex,o);else b.eds.push(Object.assign({id:uid()},o));
- b.sample=false;save();$('#edd').close();render();openDet(b.id);toast('Edition saved.')}
+ ownSync(b);b.sample=false;save();$('#edd').close();render();openDet(b.id);toast('Edition saved.')}
 function edDel(x){if(!x.dataset.armed){x.dataset.armed=1;x.textContent='Tap again to delete';return}
- const b=S.books.find(y=>y.id===detId);if(b)b.eds=(b.eds||[]).filter(e=>e.id!==edId);save();$('#edd').close();render();if(b)openDet(b.id);toast('Edition deleted.')}
+ const b=S.books.find(y=>y.id===detId);if(b){ownSync(b);b.eds=(b.eds||[]).filter(e=>e.id!==edId);ownSync(b)}save();$('#edd').close();render();if(b)openDet(b.id);toast('Edition deleted.')}
 document.addEventListener('change',async e=>{if(e.target.id!=='e_cov')return;const f=e.target.files[0];if(!f)return;try{edPend=await up(f,600);edImg()}catch(err){toast('That image could not be read.')}});
 function openDet(id){
  const b=S.books.find(x=>x.id===id);if(!b)return;detId=id;const sq=S.books.find(x=>x.id===b.sequelOf),cv=RFS(b.cover);
  $('#dd_body').innerHTML=`${cv?`<img class="dd-cv" src="${esc(cv)}" alt="Cover of ${esc(b.title)}">`:''}<h2>${esc(b.title)}</h2><div class="au">${esc(b.author)}</div>
  <div class="tags">${b.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<span class="tag st">${ST[b.status]}${b.status==='read'&&b.year?' '+b.year:''}</span></div>
- <div class="meta">${allFmts(b).map(f=>FMN2[f]||f).join(', ')||'No format'} · ${b.own==='own'?'Owned':'Borrowed'+(b.from?' from '+esc(b.from):'')}${lenTxt(b)?'<br>'+lenTxt(b):''}${b.fin?'<br>Finished '+esc(b.fin):''}</div>
+ <div class="meta">${esc(srcTxt(b))}${lenTxt(b)?'<br>'+lenTxt(b):''}${b.fin?'<br>Finished '+esc(b.fin):''}</div>
  ${b.series||sq?`<div class="meta">${b.series?'Set: '+esc(b.series)+(b.sno?', book '+b.sno:''):''}${b.series&&sq?' · ':''}${sq?'Sequel to '+esc(sq.title):''}</div>`:''}
  ${edBlock(b)}${b.audio?`<div class="meta">Audio on OneDrive: ${esc(b.audio.name)}${b.audio.kind==='folder'?' (folder)':''}</div>`:''}${b.status==='reading'?prog(b):''}${b.summary?`<p class="sum" style="clear:both">${esc(b.summary)}</p>`:''}${openLinks(b)}${grLink(b)}`;
  const au_=allFmts(b).includes('audiobook');$('#dd_listen').classList.toggle('hide',!(au_&&b.audio));$('#dd_alink').classList.toggle('hide',!au_);$('#dd_alink').textContent=b.audio?'Change audio':'Link audio';
@@ -987,7 +1006,7 @@ document.addEventListener('input',e=>{if(e.target.id==='f_series')seqOpts(F('seq
 function openBook(id,draft){
  revId=draft?draft.id:null;editId=draft?null:(id||null);asEdId='';asEdForce=draft?(draft.sep?'':(draft.editionOf||null)):null;const b=(draft&&Object.assign({title:'',author:'',genres:[],formats:[],own:'own',from:'',pages:'',mins:0,status:'backlog',year:'',summary:'',page:'',min:''},draft))||S.books.find(x=>x.id===id)||{title:'',author:'',genres:[],formats:[],own:'own',from:'',pages:'',mins:0,status:'backlog',year:'',summary:'',page:'',min:''};
  $('#bt').textContent=id?'Edit book':'Add a book';
- F('title').value=b.title;$('#f_lmsg').textContent='';F('elink').value=b.elink||'';F('alink').value=b.alink||'';F('author').value=b.author;F('genres').value=b.genres.join(', ');F('own').value=b.own;F('from').value=b.from;F('pages').value=b.pages||'';
+ F('title').value=b.title;$('#f_lmsg').textContent='';F('elink').value=b.elink||'';F('alink').value=b.alink||'';F('author').value=b.author;F('genres').value=b.genres.join(', ');document.querySelectorAll('[data-src]').forEach(r=>{const f=r.dataset.src,x=(b.formats||[]).includes(f)&&isBor(b,f);F('o_'+f).value=x?'borrowed':'own';F('b_'+f).value=x?borFrom(b,f):''});F('pages').value=b.pages||'';
  F('h').value=b.mins?Math.floor(b.mins/60):'';F('m').value=b.mins?b.mins%60:'';F('status').value=b.status;F('year').value=b.year||'';F('fin').value=b.fin&&b.fin.length===10?b.fin:'';F('mon').value=b.fin?b.fin.slice(5,7):'';F('page').value=b.page||'';F('min').value=b.min||'';F('sum').value=b.summary;
  F('series').value=b.series||'';F('isbn').value=b.isbn||'';grSync();F('sno').value=b.sno||'';F('cov').value='';F('spn').value='';F('usesp').checked=!!b.useSpine;pend={cov:b.cover||'',sp:b.spine||''};imgNote();
  {const e=b.ed||{};cSel(b.coll||'');F('pub').value=e.pub||'';F('pyr').value=e.yr||'';F('ill').value=e.ill||'';F('cond').value=e.cond||'';F('src').value=e.src||'';F('acq').value=e.acq||'';F('ednote').value=e.notes||'';F('signed').checked=!!(e.signed||(draft&&draft.signed));if(draft&&draft.editionOf){F('pub').value=draft.pub||'';F('pyr').value=draft.yr||''}$('#f_edx').open=Object.values(e).some(Boolean)||!!b.coll;collLists()}
@@ -998,17 +1017,17 @@ function openBook(id,draft){
 function saveBook(){
  const title=F('title').value.trim();if(!title)return toast('Give the book a title.');
  const fm=[...document.querySelectorAll('#f_fmts input:checked')].map(i=>i.value);
- const o={title,author:F('author').value.trim(),genres:F('genres').value.split(',').map(x=>x.trim()).filter(Boolean),formats:fm,own:F('own').value,from:F('own').value==='borrowed'?F('from').value.trim():'',
+ const o={title,author:F('author').value.trim(),genres:F('genres').value.split(',').map(x=>x.trim()).filter(Boolean),formats:fm,bor:Object.fromEntries(fm.filter(f=>F('o_'+f).value==='borrowed').map(f=>[f,F('b_'+f).value.trim()])),
  pages:fm.some(x=>x!=='audiobook')?+F('pages').value||0:0,mins:fm.includes('audiobook')?(+F('h').value||0)*60+(+F('m').value||0):0,status:F('status').value,year:F('status').value==='read'?(+F('year').value||''):'',
  page:+F('page').value||0,min:+F('min').value||0,summary:F('sum').value.trim(),isbn:F('isbn').value.replace(/[^0-9Xx]/g,'').toUpperCase(),series:F('series').value.trim(),sno:+F('sno').value||0,sequelOf:F('seqof').value,coll:($('#f_csel').value==='\u0001new'?F('coll').value:$('#f_csel').value).trim(),ed:{pub:F('pub').value.trim(),yr:+F('pyr').value||'',ill:F('ill').value.trim(),cond:F('cond').value,src:F('src').value.trim(),acq:F('acq').value,notes:F('ednote').value.trim(),signed:F('signed').checked},cover:pend.cov,spine:pend.sp,useSpine:F('usesp').checked&&!!pend.sp};
  o.elink=fm.includes('ebook')?cleanUrl(F('elink').value):'';o.alink=fm.includes('audiobook')?cleanUrl(F('alink').value):'';
- const prevB=editId&&S.books.find(x=>x.id===editId),thisY=new Date().getFullYear();
+ const prevB=editId&&S.books.find(x=>x.id===editId);if(prevB)ownSync(prevB);o.own=prevB?prevB.own:'own';o.from=prevB?prevB.from||'':'';ownSync(o);const thisY=new Date().getFullYear();
  o.fin=o.status==='read'?F('fin').value:'';
  if(o.status==='read'&&!o.fin&&F('mon').value){const n=new Date(),mo=F('mon').value;let y=+F('year').value||n.getFullYear();if(!+F('year').value&&+mo>n.getMonth()+1)y--;o.fin=y+'-'+mo}
  if(o.fin)o.year=+o.fin.slice(0,4);
  const rvA=typeof revId!=='undefined'&&revId&&(S.review.find(r=>r.id===revId)||{}).audio;if(rvA&&!editId){o.audio=rvA;if(!o.formats.includes('audiobook'))o.formats.push('audiobook')}
- if(asEdOn()&&o.own!=='borrowed'){const t=S.books.find(x=>x.id===asEdId);if(t){addEds(t,o);if(rvA&&!t.audio)t.audio=rvA;if(typeof revId!=='undefined'&&revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}save();$('#bd').close();render();toast(`Added as another edition of “${t.title}”.`);return}}
- if(editId){Object.assign(S.books.find(x=>x.id===editId),o,{sample:false})}else{S.books.push(Object.assign({id:uid()},o));if(revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}}
+ if(asEdOn()){const t=S.books.find(x=>x.id===asEdId);if(t){addEds(t,o);if((RK[o.status]||0)>(RK[t.status]||0))['status','year','fin','page','min'].forEach(k=>{if(o[k]||!t[k])t[k]=o[k]});if(rvA&&!t.audio)t.audio=rvA;if(typeof revId!=='undefined'&&revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}save();$('#bd').close();render();toast(`Added as another edition of “${t.title}”.`);return}}
+ if(editId){ownSync(Object.assign(S.books.find(x=>x.id===editId),o,{sample:false}))}else{S.books.push(Object.assign({id:uid()},o));if(revId){S.review=S.review.filter(r=>r.id!==revId);revId=null}}
  save();$('#bd').close();render();toast('Saved.')
 }
 /* ---------- Bookcase photo layout ---------- */
@@ -1448,7 +1467,7 @@ async function abLoad(retry){const cur=AB.stack[AB.stack.length-1],ul=$('#ab_lis
 function abKeep(){try{localStorage.setItem('bs-afolder',JSON.stringify(AB.stack))}catch(e){}}
 function abSet(audio){const b=S.books.find(x=>x.id===AB.id);if(!b)return;
  if(AP.id===b.id)apStop();
- if(audio){b.audio=audio;if(!allFmts(b).includes('audiobook'))b.formats.push('audiobook');if(!b.mins){const fs_=audio.kind==='file'?AB.items.filter(x=>x.id===audio.id):AB.items.filter(isAud);if(fs_.length&&fs_.every(x=>x.audio&&x.audio.duration))b.mins=Math.round(fs_.reduce((a,x)=>a+x.audio.duration,0)/60000)}}else delete b.audio;
+ if(audio){b.audio=audio;if(!allFmts(b).includes('audiobook')){ownSync(b);b.formats.push('audiobook');ownSync(b)}if(!b.mins){const fs_=audio.kind==='file'?AB.items.filter(x=>x.id===audio.id):AB.items.filter(isAud);if(fs_.length&&fs_.every(x=>x.audio&&x.audio.duration))b.mins=Math.round(fs_.reduce((a,x)=>a+x.audio.duration,0)/60000)}}else delete b.audio;
  delete b.apos;save();$('#abd').close();render();toast(audio?'Audio linked. Tap Listen to play.':'Audio link removed.');if(view!=='player')openDet(b.id)}
 /* auto-link: match unlinked audiobooks to folders and files by name */
 let AM=[];
@@ -1640,20 +1659,22 @@ function ozShelf(items,W,key){const rows=ozRows(),H=Math.round(W*OZ_R),px=(W/OZ_
  const oz=ozFlow(items),draw=sc=>`<div class="oz" role="group" aria-label="Emerald sculpture shelf" style="--u:${px}px;width:${W}px;height:${H}px">${sc.map((its,ri)=>{const r=rows[ri];return its.length?`<div class="vr${ri?'':' l'}" style="left:${r.x}%;top:${r.y}%;width:calc(var(--u)*${r.len.toFixed(2)});transform:rotate(${r.ang.toFixed(1)}deg)"><div class="vi" style="${r.end?`right:calc(var(--u)*${r.e})`:`left:calc(var(--u)*${r.o})`}">${r.stair?ozStair(its,r):its.map(i=>r.lean?`<div class="ozl" style="rotate:${r.lean}deg">${i.html(r.h)}</div>`:i.html(r.h)).join('')}</div></div>`:''}).join('')}<div class="oz-fg"></div></div>`;return paged(key,oz.length,k=>draw(oz[k]))}
 function collShelf(name,W){
  const bs=S.books.filter(b=>collOf(b)===name&&!lent(b)).sort((a,b)=>ak(a).localeCompare(ak(b)));if(!bs.length)return '';
- const ps=[];bs.forEach(b=>{const f=allFmts(b);if(f.includes('hardcover'))ps.push({b,kind:'book',hard:true});if(f.includes('paperback'))ps.push({b,kind:'book',hard:false});if(f.includes('audiobook'))ps.push({b,kind:'tape'});if(f.includes('ebook'))ps.push({b,kind:'phone'})});
+ const ps=[];bs.forEach(b=>{const f=ownFmts(b);if(f.includes('hardcover'))ps.push({b,kind:'book',hard:true});if(f.includes('paperback'))ps.push({b,kind:'book',hard:false});if(f.includes('audiobook'))ps.push({b,kind:'tape'});if(f.includes('ebook'))ps.push({b,kind:'phone'})});
  if(!ps.length)return '';
- const nc0=bs.reduce((a,b)=>a+copies(b).length,0);if(isOz(name))return `<section aria-label="${esc(name)} collection shelf"><h2 class="coll-h">${esc(name)}</h2><p class="note coll-n">${bs.length} ${bs.length===1?'book':'books'}, ${nc0} ${nc0===1?'copy':'copies'}. One spine for each book in each format you own.</p><div class="bcw">${ozShelf(mk(ps),W,'c:'+name)}</div></section>`;
+ const nc0=bs.reduce((a,b)=>a+copies(b).filter(c=>c.main?!c.fmts.length||c.fmts.some(f=>!isBor(b,f)):!edBor(b,c)).length,0);if(isOz(name))return `<section aria-label="${esc(name)} collection shelf"><h2 class="coll-h">${esc(name)}</h2><p class="note coll-n">${bs.length} ${bs.length===1?'book':'books'}, ${nc0} ${nc0===1?'copy':'copies'}. One spine for each book in each format you own.</p><div class="bcw">${ozShelf(mk(ps),W,'c:'+name)}</div></section>`;
  const fb=flow(mk(ps),BIG,id=>CUB[id%NC][4]-.15),units=Math.max(1,Math.ceil((fb.last+1)/BIG.length)),H=Math.round(W*CASE_R),px=(W/24).toFixed(3),oneCase=u=>{let cbs='';CUB.forEach((c,idx)=>{const items=fb.res.get(u*NC+idx)||[];cbs+=`<div class="cb" style="left:${c[0]}%;width:${c[1]}%;top:${c[2]}%;height:${c[3]}%">${items.map(i=>i.html(c[5])).join('')}</div>`});return `<div class="bc" style="--u:${px}px;width:${W}px;height:${H}px">${cbs}</div>`},cases=paged('c:'+name,units,oneCase);
  const nc=bs.reduce((a,b)=>a+copies(b).length,0);
  return `<section aria-label="${esc(name)} collection shelf"><h2 class="coll-h">${esc(name)}</h2><p class="note coll-n">${bs.length} ${bs.length===1?'book':'books'}, ${nc} ${nc===1?'copy':'copies'}. One spine for each book in each format you own.</p><div class="bcw">${cases}</div></section>`}
 /* ---------- Neocities page: a read-only snapshot of the bookshelf ---------- */
 let MR={off:[],title:'My Bookshelf'},MR_FILE=null;try{Object.assign(MR,JSON.parse(localStorage.getItem('bs-mirror')||'{}'))}catch(e){}
 function mrKeep(){try{localStorage.setItem('bs-mirror',JSON.stringify(MR))}catch(e){}}
-function mrOn(k,b){return lent(b)?(MR.on||[]).includes(k):!(MR.off||[]).includes(k)}
+/* a book is borrowed on a mirror shelf when no copy of that kind is owned */
+const mrLent=(k,b)=>{const f=ownFmts(b);return k[0]==='a'?!f.includes('audiobook'):!f.some(x=>x==='hardcover'||x==='paperback')};
+function mrOn(k,b){return mrLent(k,b)?(MR.on||[]).includes(k):!(MR.off||[]).includes(k)}
 function mrSets(){const own=S.books,by=(a,b)=>ak(a).localeCompare(ak(b));
  return[{k:'p',name:'Books',list:own.filter(b=>phys(b)&&!isComic(b)).sort(by)},{k:'a',name:'Audiobooks',list:own.filter(b=>allFmts(b).includes('audiobook')).sort(by)},{k:'c',name:'Graphic novels',list:own.filter(b=>phys(b)&&isComic(b)).sort(by)}]}
 function mrOpen(){MR_FILE=null;MR_JS='';mrHideOut();$('#mr_title').value=MR.title||'My Bookshelf';const off=new Set(MR.off||[]);
- $('#mr_list').innerHTML=mrSets().map(s=>`<details class="mr-sec"><summary><b>${s.name}</b> <span class="meta" data-mrc="${s.k}"></span></summary><div class="mr-all"><button type="button" data-mrall="${s.k}">Select all</button><button type="button" data-mrnone="${s.k}">Select none</button></div>${s.list.map(b=>`<label class="mr-i"><input type="checkbox" data-mr="${s.k}:${b.id}"${lent(b)?' data-lent="1"':''} ${mrOn(s.k+':'+b.id,b)?'checked':''}><span>${esc(b.title)}${lent(b)?' <small class="meta">· borrowed</small>':''}</span></label>`).join('')||'<p class="note">None yet.</p>'}</details>`).join('');
+ $('#mr_list').innerHTML=mrSets().map(s=>`<details class="mr-sec"><summary><b>${s.name}</b> <span class="meta" data-mrc="${s.k}"></span></summary><div class="mr-all"><button type="button" data-mrall="${s.k}">Select all</button><button type="button" data-mrnone="${s.k}">Select none</button></div>${s.list.map(b=>`<label class="mr-i"><input type="checkbox" data-mr="${s.k}:${b.id}"${mrLent(s.k,b)?' data-lent="1"':''} ${mrOn(s.k+':'+b.id,b)?'checked':''}><span>${esc(b.title)}${mrLent(s.k,b)?' <small class="meta">· borrowed</small>':''}</span></label>`).join('')||'<p class="note">None yet.</p>'}</details>`).join('');
  const go=$('#mr_go');go.dataset.act='mrgo';go.textContent='Make the page';go.disabled=false;mrCount();$('#mrd').showModal()}
 function mrCount(){['p','a','c'].forEach(k=>{const all=[...document.querySelectorAll(`[data-mr^="${k}:"]`)],el=document.querySelector(`[data-mrc="${k}"]`);if(el)el.textContent=`${all.filter(i=>i.checked).length} of ${all.length}`});
  if(MR_FILE){MR_FILE=null;MR_JS='';mrHideOut();const go=$('#mr_go');go.dataset.act='mrgo';go.textContent='Make the page'}}
@@ -1733,7 +1754,7 @@ function vShelf(){
    cbs+=`<div class="cb" style="left:${c[0]}%;width:${c[1]}%;top:${c[2]}%;height:${c[3]}%">${[...L,...hh.slice(0,sp),...M,...hh.slice(sp),...R].join('')}</div>`});
   return `<div class="bc" style="--u:${px}px;width:${W}px;height:${H}px">${cbs}</div>`};
  const APW=Math.max(260,Math.min(aw-4,1140)),nRk=Math.ceil(cm.length/MG_N),RW=Math.round(Math.min(560,APW));
- const byG=(a,b)=>ak(a).localeCompare(ak(b)),auds=S.books.filter(b=>!collOf(b)&&!lent(b)&&allFmts(b).includes('audiobook')).sort(byG),ebs=S.books.filter(b=>!collOf(b)&&!lent(b)&&allFmts(b).includes('ebook'));
+ const byG=(a,b)=>ak(a).localeCompare(ak(b)),auds=S.books.filter(b=>!collOf(b)&&!lent(b)&&ownFmts(b).includes('audiobook')).sort(byG),ebs=S.books.filter(b=>!collOf(b)&&!lent(b)&&ownFmts(b).includes('ebook'));
  const pw_=auds.length&&ebs.length&&APW>=600?Math.floor((Math.min(APW,1000)-20)*.58):Math.min(CW,APW-8),pad=APW>=600&&(units>1||nRk>1||ebs.length>TV_N||ctPages(auds.length,pw_)>1),
   cases=paged('books',units,oneCase,pad),rkHtml=nRk?paged('comics',nRk,k=>rackHtml(cm.slice(k*MG_N,(k+1)*MG_N),RW,k),pad):'';
  const stHtml=stands.map(st=>`<div class="vs" role="group" aria-label="Audiobooks and ebooks" style="--u:${su}px;width:${SW}px;height:${SH}px">${st.map((items,ri)=>{const r=rows[ri];if(r.stack)return stackHtml(items,ri);return items.length?`<div class="vr" style="left:${r.x}%;top:${r.y}%;width:calc(var(--u)*${r.len.toFixed(2)});transform:rotate(${r.ang.toFixed(1)}deg)"><div class="vi" style="${r.end?`right:calc(var(--u)*${r.e});flex-direction:row-reverse`:`left:calc(var(--u)*${r.o})`}${r.flat&&!r.stack?';transform:translateY(50%)':''}">${r.stack?`<div class="sk" style="margin-left:calc(var(--u)*${((r.len-4.8)/2).toFixed(2)})">${items.slice(0,4).map(i=>i.html(11,true)).join('')}${items.length>4?`<div class="sk2">${items.slice(4).map(i=>i.html(11,true)).join('')}</div>`:''}</div>`:items.map(i=>i.html(11,r.flat)).join('')}</div></div>`:''}).join('')}<div class="vs-fg"></div></div>`).join('');
@@ -1815,7 +1836,7 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card,.frm')){e.preventDefault();e.target.click()}});
-['f_own','f_status'].forEach(i=>$('#'+i).onchange=syncForm);$('#f_fin').onchange=e=>{if(e.target.value){F('year').value=e.target.value.slice(0,4);F('mon').value=e.target.value.slice(5,7)}};$('#f_fmts').onchange=syncForm;
+$('#f_status').onchange=syncForm;$('#f_fin').onchange=e=>{if(e.target.value){F('year').value=e.target.value.slice(0,4);F('mon').value=e.target.value.slice(5,7)}};$('#f_fmts').onchange=syncForm;
 F('cov').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Adding photo…');try{pend.cov=await up(f,500);imgNote()}catch(x){toast('That image could not be read.')}};
 F('spn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Adding photo…');try{pend.sp=await up(f,420);F('usesp').checked=true;imgNote()}catch(x){toast('That image could not be read.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acct)pull()});addEventListener('online',()=>{if(acct)pull()});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});norm();apInit();loadImgs().then(render);od();
